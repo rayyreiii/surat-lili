@@ -1,31 +1,50 @@
 # Little things for you ♡
 
-[**Unduh pratinjau ruang hadiah (.zip)**](https://github.com/Klosop/surat-lili/raw/refs/heads/review/Surat-Lili.zip)
+Buka **`index.html`** untuk membaca seluruh surat, atau **`parcels.html`** untuk langsung ke 27 hadiah. Semuanya bisa dibuka tanpa undangan, kunci, atau instalasi. Untuk melihatnya secara offline, pilih **Code → Download ZIP**, ekstrak seluruh folder, lalu buka `index.html` di browser.
 
-## Cara membuka
+**Isi repositori ini publik.** Siapa pun bisa mengunduh surat, foto, video, dan audio. Jangan simpan rahasia di sini. Draf yang dulu tersimpan di browser tidak ikut tersalin ke Git.
 
-1. Unduh ZIP di atas, lalu ekstrak dan buka **Buka-Hadiah.html** di browser. Pakai laptop kalau ponsel hanya menampilkan isi file sebagai teks.
-2. Tempel **tautan pribadi** yang kamu terima lewat chat, termasuk bagian setelah tanda `#`. Pilih **Buka 27 hadiah**. Tetap terhubung ke internet agar foto dan video bisa dimuat.
-3. Pilih kotak di rak atau di atas meja. Buka juga kedua tas untuk menemukan sisanya. Geser hadiah untuk melihat detail, lalu pilih **Sudah kulihat ♡**. Kotak 01 dan 05 berisi produk dengan kemasan asli yang tetap tersegel.
-4. Satu lampu menyala untuk setiap hadiah yang sudah dibuka. Ketuk rangkaian lampunya untuk melihat **Daftar hadiah**. Ketuk **Langsung buka** kalau ingin melewati animasi bungkusnya.
-5. Pilih **Dari awal** untuk melihat seluruh surat. Pilih **Kembali** untuk mengeditnya.
+## Perbarui fork
 
-## Menyimpan masukan
+1. Simpan perubahanmu dalam commit. Buka fork milikmu di GitHub dan pilih cabang **main**.
+2. Klik **Sync fork → Update branch**. Jika ada konflik, gabungkan perubahan di komputer agar hasil editmu tetap tersimpan.
+3. Untuk menerbitkan situs di akunmu, buka **Settings → Pages → Deploy from a branch**, pilih **main** dan **/ (root)**, lalu **Save**. Setelah deploy selesai, buka alamat yang ditampilkan di Pages. Gunakan alamat biasa tanpa kode undangan. Tambahkan `#gifts` untuk langsung membuka ruang hadiah.
 
-Draf di file ini terpisah dari draf di situs. Untuk melanjutkan draf sebelumnya, gunakan **File → Buka draf atau surat** dan pilih file draf yang sudah kamu unduh. Setelah mengedit, pilih **Kirim draf → Unduh file draf (.txt)**. Kirim file itu lewat chat pribadi.
+Jika memakai Git lokal dan salinanmu punya riwayat Git yang sama, jalankan dari folder fork. Tambahkan remote `upstream` sekali saja.
 
-Jaga kerahasiaan tautan undangan. Siapa pun yang memilikinya bisa membuka surat. Jangan menaruh tautan, hasil ekspor, atau foto di komentar GitHub.
+```sh
+git remote add upstream https://github.com/Klosop/surat-lili.git
+git fetch upstream
+git switch main
+git merge upstream/main
+git push origin main
+```
 
----
+Jika salinanmu berasal dari unggahan ZIP tanpa riwayat Git yang sama, buat [fork dari repositori asli](https://github.com/Klosop/surat-lili/fork) dan pindahkan perubahanmu ke sana. Simpan salinan lama sampai semua perubahan sudah diperiksa.
 
-## Kode sumber
+## Edit bersama asisten kode
 
-Cabang `review` memakai [versi a669deb](https://github.com/Klosop/surat-lili/commit/a669deba9fecd863922f408053df8981fe7a6fce). Unduhan mengambil media terenkripsi langsung dari versi tersebut. Kamu bisa menggunakannya selama GitHub Pages sedang diperbarui.
+Mulai dari [custom.js](custom.js) dan letakkan media baru di folder `custom/`. File ini dijalankan setelah data awal dibaca. Hapus `//` pada contoh yang ingin dipakai dan sesuaikan nilainya. Gunakan jalur relatif seperti `custom/foto.png`. Nama file dan huruf besar kecil harus sama. Dengan begitu, perubahanmu terpisah dari pembaruan kode utama.
 
-- [Interaksi hadiah dan penghitung](src/site/gifts.js) · [Tampilan](src/site/gifts.css)
-- [Lili](src/site/florist.js) · [Blus 3D](src/site/liora.js) · [Kotak cincin](src/site/ring.js)
-- [Navigasi surat](src/site/app.js) · [Editor](src/editor-controls.js) · [Media](src/pages-media.js)
+| Bagian | File |
+| --- | --- |
+| Nama, surat, playlist, dua foto Tahun Baru, kenangan, potret, pesan hadiah | [content.js](content.js) |
+| Gambar hadiah berdasarkan ID | [gift-art.js](gift-art.js) |
+| Urutan halaman, navigasi, foto dan video | [app.js](app.js) |
+| Ruang hadiah, interaksi, progres, pesan terakhir | [gifts.js](gifts.js) dan [gifts.css](gifts.css) |
+| Lampu progres, label tas, daftar hadiah | [gift-lights.css](gift-lights.css) |
+| Lili, langit, cincin dan blus | [florist.js](florist.js), [universe.js](universe.js), [ring.js](ring.js), [liora.js](liora.js) |
 
-Folder `src/site` berisi kode untuk ditinjau. Teks personal, foto, video, dan kunci undangan tetap berada di luar kode publik. Dua baris pesan terakhir ditampilkan sebagai referensi data dalam salinan kode ini. Pratinjau memuat versi lengkap dari paket terenkripsi.
+`{name}` dan `{from}` memakai nilai `recipient` dan `sender`. Jaga ID hadiah agar cocok dengan logika interaksinya. Paket 01 dan 05 memang berisi kemasan asli yang tersegel.
 
-Untuk membuat ulang file pratinjau dari cabang ini, jalankan `node build-review.mjs` dengan Node.js 20 atau lebih baru. Jalankan `node verify-review.cjs` untuk menguji 27 hadiah dan pesan terakhir dengan Playwright dan Chromium. Variabel `INVITATION_FILE` dapat menunjuk ke file lokal berisi tautan undangan. Simpan file itu di luar repositori.
+## Pengujian opsional
+
+Buka kedua halaman di browser. Periksa juga foto, putar lagu dan video, lalu buka hadiah satu per satu. Untuk menguji semua hadiah dan pesan terakhir secara otomatis, gunakan Node.js dan Playwright dari folder ini.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node verify-gifts.cjs
+```
+
+Untuk WebKit, pasang dengan `npx playwright install webkit` dan atur variabel lingkungan `BROWSER` ke `webkit` sebelum menjalankan tes. Tangkapan layar pengujian disimpan di `.private/unboxing/` dan diabaikan Git.
