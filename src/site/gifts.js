@@ -35,7 +35,25 @@ const pans=[[26,31,41,38,'#dfbfb9'],[76.5,31,41,38,'#c79897'],[15.5,72,19,30,'#a
 const heart='M140 4C113 5 87 16 67 29C46 41 26 64 15 81C4 98 2 111 1 131C0 150 3 172 9 197C14 222 23 254 33 281C42 307 44 323 68 355C91 386 143 440 173 470C202 499 224 519 245 532C265 544 279 548 297 547C314 545 327 538 350 525C373 511 405 493 435 466C464 438 501 398 527 361C552 323 573 278 586 243C598 208 604 180 602 151C599 121 586 87 573 66C559 44 538 30 520 20C501 9 482 2 461 1C439 0 415 7 389 14C362 21 329 41 302 43C274 44 252 27 225 21C198 14 166 2 140 4Z';
 // What was already opened stays that way while the letter is being read.
 let kept;
-const reset=()=>{kept={view:'bags',ivory:0,box:0,seen:new Set(),at:{},done:false};};
+// A finished letter remembers opened gifts on this device. The editor's live
+// preview runs in a frame and always starts fresh. Only gift IDs are stored.
+const memoryKey='surat-lili-gifts-v1',remembers=window.parent===window;
+function recall(){
+  if(!remembers)return {};
+  try{return JSON.parse(localStorage.getItem(memoryKey))||{};}catch{return {};}
+}
+function remember(){
+  if(!remembers)return;
+  try{localStorage.setItem(memoryKey,JSON.stringify({seen:[...kept.seen],done:kept.done}));}catch{}
+}
+function reset(){
+  const saved=recall(),seen=new Set(Array.isArray(saved.seen)?saved.seen.filter(id=>Object.hasOwn(things,id)):[]);
+  kept={view:'bags',ivory:0,box:0,seen,at:{},done:saved.done===true&&seen.size===Object.keys(things).length};
+}
+function wrapAgain(){
+  if(remembers)try{localStorage.removeItem(memoryKey);}catch{}
+  kept={view:'bags',ivory:0,box:0,seen:new Set(),at:{},done:false};
+}
 reset();
 
 const satin=(id,a,b,c)=>`<linearGradient id="${id}" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="${a}"/><stop offset=".42" stop-color="${b}"/><stop offset=".58" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
@@ -118,6 +136,17 @@ function littleBox(id,n,cls=''){
 const shelf=['capy-1','capy-2','capy-3','capy-4','capy-5'],keepsakes=['lily-gift','heart-ring'];
 const order=[...shelf,...inBag,...inBox,...keepsakes];
 const number=id=>order.indexOf(id)+1;
+const places=[['Rak jendela',shelf],['Tas kecil',inBag],['Tas besar',inBox],['Di atas meja',keepsakes]];
+// One light for each gift, in number order. A light turns on when its gift is opened.
+function garland(){
+  const swags=3,per=order.length/swags,width=430/swags;
+  const at=(k,t)=>[5+width*(k+t),7+4*17*t*(1-t)];
+  const wire=Array.from({length:swags},(_,k)=>`M${at(k,0)}Q${5+width*(k+.5)} 41 ${at(k,1)}`).join('');
+  return `<svg class="garland" viewBox="0 0 440 42" aria-hidden="true"><path d="${wire}"/>${order.map((id,i)=>{
+    const [x,y]=at(Math.floor(i/per),(i%per+.5)/per);
+    return `<g data-light="${id}" class="hue-${i%4}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="halo" r="10"/><path class="bulb" d="M0 1C5 6 5.4 14 0 14S-5 6 0 1Z"/><rect x="-2" y="-1.5" width="4" height="4" rx="1"/></g>`;
+  }).join('')}</svg>`;
+}
 const turnPlate=(art,cls)=>`<div class="turn3d plate ${cls}" tabindex="0" role="img"><div class="solid">${art}</div></div>`;
 function bindPlate(v){v.turn({limit:68,tilt:38,ready:()=>true});}
 
@@ -212,7 +241,7 @@ function preview({id,words,txt,icon,reduced,from,onClose}){
   const dialog=document.createElement('dialog');dialog.className='gift-view unpacking';dialog.setAttribute('aria-labelledby','gift-name');
   dialog.innerHTML=`<div class="gv-top"><button type="button" class="gv-undo" hidden>Tutup lagi</button><button type="button" class="gv-zoom" aria-pressed="false">${icon('expand')}<span>Lihat dekat</span></button></div>
     <h2 id="gift-name">${txt(words.name)}</h2>
-    <div class="gv-stage"><div class="large-wrap">${littleBox(id,number(id))}<p class="unpack-label" role="status">Untuk kamu ♡</p><button class="retry" hidden>Coba lagi</button></div><div class="gv-lens"><div class="thing ${thing.kind} ${id}">${kind.html(thing,id)}</div></div></div>
+    <div class="gv-stage"><div class="large-wrap">${littleBox(id,number(id))}<p class="unpack-label" role="status">Untuk kamu ♡</p><button type="button" class="unpack-skip">Langsung buka</button><button class="retry" hidden>Coba lagi</button></div><div class="gv-lens"><div class="thing ${thing.kind} ${id}">${kind.html(thing,id)}</div></div></div>
     <p class="gv-hint" aria-live="polite"></p><p class="gv-note">${txt(words.note)}</p>
     <div class="actions"><button type="button" class="back" aria-label="Kembali ke meja">${icon('back')}</button><button type="button" class="primary" disabled></button></div>`;
   document.body.append(dialog);
@@ -335,6 +364,15 @@ function preview({id,words,txt,icon,reduced,from,onClose}){
       else imgs.filter(img=>!img.naturalWidth).forEach(img=>{img.src=img.src});
       check();};
   }
+  // Tapping the wrapped parcel, or its button, skips the rest of the unwrapping.
+  function hurry(){
+    if(unfolded||closing)return;
+    unfolded=true;q('.unpack-skip').hidden=true;
+    if(!loaded)q('.unpack-label').textContent='Menyiapkan hadiah…';
+    reveal();
+  }
+  q('.unpack-skip').hidden=unfolded;
+  parcel.addEventListener('click',e=>{if(!e.target.closest('.retry'))hurry();});
   function inspect(){if(ready&&v.at===kind.steps.length)inspected=true;}
   stage.addEventListener('click',inspect,true);
   stage.addEventListener('keydown',inspect,true);
@@ -351,18 +389,18 @@ function preview({id,words,txt,icon,reduced,from,onClose}){
   q('.back').focus({preventScroll:true});
   if(!reduced)stage.animate([{transform:flight()},{transform:'none'}],{duration:again?350:520,easing:'cubic-bezier(.2,.8,.25,1)'});
   waitForArt();
-  if(!unfolded)timers.push(setTimeout(()=>{unfolded=true;if(!loaded)q('.unpack-label').textContent='Menyiapkan hadiah…';reveal();},2110));
+  if(!unfolded)timers.push(setTimeout(hurry,2110));
   return {close:shut};
 }
 
 function render(txt,c){
   const packet=(id,cls='')=>`<button type="button" data-gift="${id}" style="--i:${Math.max(0,inBox.indexOf(id))}" aria-label="Hadiah ${number(id)}" class="packet ${cls} ${kept.seen.has(id)?'seen':''}">${littleBox(id,number(id))}</button>`;
   return `<div class="gift-wall" aria-hidden="true">${wall()}</div><div class="gift-table" aria-hidden="true"><i></i></div>
-  <div class="gift-head"><h1>${txt(c.gifts.title)}</h1><p class="gift-hint" aria-live="polite"></p><div class="parcel-meter"><progress max="${order.length}" value="0"></progress><small></small></div></div>
+  <div class="gift-head"><h1>${txt(c.gifts.title)}</h1><p class="gift-hint" aria-live="polite"></p><button type="button" class="parcel-meter" aria-haspopup="dialog">${garland()}<progress class="sr-only" aria-hidden="true" max="${order.length}" value="0"></progress><small></small></button></div>
   <div class="gift-room">
     <div class="capy-shelf">${shelf.map(id=>packet(id)).join('')}</div>
     <div class="special-plinth">${keepsakes.map(id=>packet(id)).join('')}</div>
-    <div class="paper-bag ivory"><i class="ground"></i>${inBag.map(id=>packet(id,'garment '+id)).join('')}<button type="button" class="bag-face" data-bag="ivory" aria-label="Tas kecil putih gading dengan pita">${pic('bag-ivory')}</button></div>
+    <div class="paper-bag ivory"><i class="ground"></i>${inBag.map(id=>packet(id,'garment '+id)).join('')}<button type="button" class="bag-face" data-bag="ivory" aria-label="Tas kecil putih gading dengan pita">${pic('bag-ivory')}<span class="bag-tag" aria-hidden="true"></span></button></div>
     <div class="paper-bag pink rear"><i class="ground"></i>${pic('bag-pink-back')}</div>
     <div class="gift-slot"><div class="gift-box">
       <div class="box-wall"><i></i></div>
@@ -372,14 +410,14 @@ function render(txt,c){
       <div class="box-lid"><span class="skirt"><i></i></span><i class="bd n"></i><i class="bd s"></i><i class="bd w"></i><i class="bd e"></i><em>${txt('{name}')}</em>${tie('big')}</div>
       <button type="button" class="box-hit"></button>
     </div></div>
-    <button type="button" class="paper-bag pink face" data-bag="pink" aria-label="Tas besar merah muda dengan pita satin kuning">${pic('bag-pink-front')}${pic('bag-pink-bow','bag-bow')}</button>
+    <button type="button" class="paper-bag pink face" data-bag="pink" aria-label="Tas besar merah muda dengan pita satin kuning">${pic('bag-pink-front')}${pic('bag-pink-bow','bag-bow')}<span class="bag-tag" aria-hidden="true"></span></button>
   </div>`;
 }
 
 function mount(el,{c,txt,icon,reduced,editing,detail,onNext,announce}){
   const room=el.querySelector('.gift-room'),hint=el.querySelector('.gift-hint'),action=el.querySelector('.actions .primary'),skip=el.querySelector('.skip');
   const word=id=>c.gifts.items.find(i=>i.id===id)||{name:id,note:''};
-  const boxHit=room.querySelector('.box-hit'),lid=room.querySelector('.box-lid'),timers=[];let open=null,busy=false,plan;
+  const boxHit=room.querySelector('.box-hit'),lid=room.querySelector('.box-lid'),timers=[];let open=null,latest=null,busy=false,plan;
   const later=(fn,ms)=>timers.push(setTimeout(fn,reduced?0:ms));
   const left=list=>list.filter(id=>!kept.seen.has(id));
   if(editing||detail?.gift){
@@ -405,15 +443,25 @@ function mount(el,{c,txt,icon,reduced,editing,detail,onNext,announce}){
       plan=!ivory?()=>{kept.ivory=1;sync();}:next?()=>look(next):()=>show(left(inBox).length?'pink':'bags');
     }else if(box<5){[label,text]=boxSteps[box];plan=stepBox;}
     else{
-      const n=inBox.length-left(inBox).length;
+      const n=inBox.length-left(inBox).length,next=left(inBox)[0];
       text=n===inBox.length?'Semua kotak di sini sudah dibuka.':n?n+' dari '+inBox.length+' di sini sudah dibuka.':'Pilih satu kotak berpita.';
-      label='Kembali ke meja';plan=()=>show('bags');
+      label=next?'Buka hadiah '+number(next):'Kembali ke meja';plan=next?()=>look(next):()=>show('bags');
     }
     if(!editing||!detail?.gift)hint.innerHTML=txt(text);
     for(const extra of room.querySelectorAll('.capy-shelf,.special-plinth'))extra.inert=view!=='bags';
     const meter=el.querySelector('.parcel-meter');
     meter.querySelector('progress').value=kept.seen.size;
-    meter.querySelector('small').textContent=kept.seen.size+' / '+order.length+' dibuka';
+    meter.querySelector('small').innerHTML=kept.seen.size+' / '+order.length+' dibuka'+icon('next');
+    meter.setAttribute('aria-label',kept.seen.size+' dari '+order.length+' hadiah sudah dibuka. Lihat daftar hadiah');
+    for(const light of meter.querySelectorAll('[data-light]')){
+      light.classList.toggle('lit',kept.seen.has(light.dataset.light));
+      light.classList.toggle('latest',light.dataset.light===latest);
+    }
+    for(const [sel,list,name] of [['.ivory .bag-face',inBag,'Tas kecil putih gading dengan pita'],['.pink.face',inBox,'Tas besar merah muda dengan pita satin kuning']]){
+      const bag=room.querySelector(sel),n=left(list).length;
+      bag.querySelector('.bag-tag').textContent=n?n+' hadiah':'✓ Selesai';
+      bag.setAttribute('aria-label',name+(n?' · '+n+' hadiah belum dibuka':' · semua sudah dibuka'));
+    }
     for(const p of room.querySelectorAll('[data-gift]')){
       const g=p.dataset.gift,seen=kept.seen.has(g);
       p.classList.toggle('seen',seen);
@@ -441,24 +489,58 @@ function mount(el,{c,txt,icon,reduced,editing,detail,onNext,announce}){
     open=preview({id,words:word(id),txt,icon,reduced,from,onClose(complete){
       open=null;from.classList.remove('taken');
       if(!el.isConnected)return;
-      if(complete)kept.seen.add(id);
+      if(complete){kept.seen.add(id);latest=id;remember();announce(kept.seen.size+' dari '+order.length+' hadiah sudah dibuka');}
       sync();from.focus({preventScroll:true});
       if(complete&&kept.seen.size===order.length&&!kept.done)celebrate();
     }});
   }
+  // Every gift in one list, to look at one again or find those still wrapped.
+  function listGifts(){
+    if(open||busy)return;
+    const list=document.createElement('dialog');
+    list.className='gift-list';list.setAttribute('aria-labelledby','gift-list-title');
+    list.innerHTML=`<div class="menu-head"><h2 id="gift-list-title">Daftar hadiah</h2><button type="button" class="plain" data-close aria-label="Tutup">${icon('cross')}</button></div>
+      ${places.map(([title,ids])=>`<section><h3>${title}<small>${ids.length-left(ids).length} / ${ids.length}</small></h3>${ids.map(id=>{
+        const seen=kept.seen.has(id);
+        return `<button type="button" data-find="${id}" class="${seen?'seen':''}"><b>${String(number(id)).padStart(2,'0')}</b><span>${seen?txt(word(id).name):'Masih terbungkus'}</span>${icon(seen?'heart':'next')}</button>`;
+      }).join('')}</section>`).join('')}
+      ${kept.seen.size?'<button type="button" class="wrap-again">Bungkus lagi semuanya</button>':''}`;
+    document.body.append(list);
+    let then=null;
+    open={close(){list.close();}};
+    list.addEventListener('close',()=>{list.remove();open=null;if(!el.isConnected)return;if(then)then();else el.querySelector('.parcel-meter').focus({preventScroll:true});},{once:true});
+    list.addEventListener('click',e=>{
+      const btn=e.target.closest('button');
+      if(!btn){if(e.target===list){const r=list.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)list.close();}return;}
+      if(btn.classList.contains('wrap-again')){
+        // The first tap asks. Only the second one clears the opened gifts.
+        if(!btn.classList.contains('sure')){btn.classList.add('sure');btn.textContent='Yakin? Ketuk sekali lagi';return;}
+        then=()=>{wrapAgain();latest=null;restoreSkip();show('bags');};
+      }else if(btn.dataset.find)then=()=>find(btn.dataset.find);
+      list.close();
+    });
+    list.showModal();
+  }
+  function find(id){
+    const seen=kept.seen.has(id),view=inBag.includes(id)?'ivory':inBox.includes(id)?'pink':'bags';
+    // Opened gifts were saved after a reload, so their bag may be closed again.
+    if(seen){if(view==='ivory')kept.ivory=1;if(view==='pink')kept.box=5;}
+    if(kept.view!==view||seen)show(view);
+    if(view==='bags'||view==='ivory'&&kept.ivory||view==='pink'&&kept.box===5)look(id);
+  }
+  const skipText=skip?.textContent;
+  function restoreSkip(){if(skip){skip.textContent=skipText;skip.dataset.action='next';skip.onclick=null;}}
   function celebrate(){
     if(kept.seen.size!==order.length||open)return;
     const note=document.createElement('dialog');
     note.className='parcel-final';note.setAttribute('aria-label','Pesan terakhir');
     note.innerHTML=`<div class="closing-letter">${tie('final-ribbon',['#fff6ea','#f097ac','#cc4c78'])}
       <div class="final-kitty">${window.inkKitten('yes')}</div>
-      <p>${txt(c.gifts.delivery)}</p>
-      <p>${txt(c.gifts.wish)}</p>
-      <p>${txt(c.gifts.done)}</p>
+      ${[c.gifts.delivery??window.giftClosing?.[0],c.gifts.wish??window.giftClosing?.[1],c.gifts.done].filter(Boolean).map(line=>`<p>${txt(line)}</p>`).join('')}
       <button class="primary">Kembali ke meja</button>
       </div>`;
     document.body.append(note);note.showModal();
-    kept.done=true;if(skip){skip.textContent="Lihat pesan terakhir";skip.removeAttribute("data-action");skip.onclick=celebrate;}
+    kept.done=true;remember();if(skip){skip.textContent="Lihat pesan terakhir";skip.removeAttribute("data-action");skip.onclick=celebrate;}
     note.querySelector('button').onclick=()=>note.close();
     const dispose=()=>{note.remove();open=null;sync();};
     note.addEventListener('close',dispose,{once:true});
@@ -495,6 +577,7 @@ function mount(el,{c,txt,icon,reduced,editing,detail,onNext,announce}){
     if(kept.view!==which)return show(which);
     if(which==='ivory'){kept.ivory=kept.ivory?0:1;sync();}else if(kept.box<2)stepBox();
   });
+  el.querySelector('.parcel-meter').onclick=listGifts;
   sync();
   if(kept.done&&kept.seen.size===order.length&&skip){skip.textContent='Lihat pesan terakhir';skip.removeAttribute('data-action');skip.onclick=celebrate;}
   if(detail?.gift){hint.innerHTML=`<b>${txt(word(detail.gift).name)}</b> ${txt(word(detail.gift).note)}`;const spot=room.querySelector(`[data-gift="${detail.gift}"]`);spot?.classList.add('shown');requestAnimationFrame(()=>{const r=spot?.getBoundingClientRect();if(r&&r.bottom>innerHeight-90)window.scrollTo(0,scrollY+r.bottom-innerHeight+110);});}

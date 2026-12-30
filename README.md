@@ -7,7 +7,8 @@
 1. Unduh ZIP di atas, lalu ekstrak dan buka **Buka-Hadiah.html** di browser. Pakai laptop kalau ponsel hanya menampilkan isi file sebagai teks.
 2. Tempel **tautan pribadi** yang kamu terima lewat chat, termasuk bagian setelah tanda `#`. Pilih **Buka 27 hadiah**. Tetap terhubung ke internet agar foto dan video bisa dimuat.
 3. Pilih kotak di rak atau di atas meja. Buka juga kedua tas untuk menemukan sisanya. Geser hadiah untuk melihat detail, lalu pilih **Sudah kulihat ♡**. Kotak 01 dan 05 berisi produk dengan kemasan asli yang tetap tersegel.
-4. Pilih **Dari awal** untuk melihat seluruh surat. Pilih **Kembali** untuk mengeditnya.
+4. Satu lampu menyala untuk setiap hadiah yang sudah dibuka. Ketuk rangkaian lampunya untuk melihat **Daftar hadiah**. Ketuk **Langsung buka** kalau ingin melewati animasi bungkusnya.
+5. Pilih **Dari awal** untuk melihat seluruh surat. Pilih **Kembali** untuk mengeditnya.
 
 ## Menyimpan masukan
 

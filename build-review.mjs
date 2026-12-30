@@ -27,6 +27,26 @@ boot=replace(boot,"location.pathname.split('/').filter(Boolean)[0] || 'editor'",
 let controls=await read('src/editor-controls.js');
 controls=replace(controls,'if(!assets){\n        // The offline file',"if(!assets||location.protocol==='file:'){\n        // The offline file");
 controls=replace(controls,"new URLSearchParams(location.search).get('preview')","'gifts'");
+// The sealed layout holds the gift room from the revision above. Run the room in
+// src/site in its place as soon as that one registers, when its art is ready.
+// If the new room cannot start, the sealed room stays in use.
+const room=await read('src/site/gifts.js'),roomStyle=await read('src/site/gift-lights.css');
+const upgrade=`<script>(()=>{
+  let room;
+  Object.defineProperty(window,'giftRoom',{configurable:true,get:()=>room,set(sealed){
+    Object.defineProperty(window,'giftRoom',{configurable:true,writable:true,value:sealed});
+    try{
+      window.giftClosing=[...String(sealed.mount).matchAll(/<p>([^<$]+)<\\/p>/g)].map(m=>m[1].trim());
+      (0,eval)(${JSON.stringify(room)});
+      const style=document.createElement('style');style.textContent=${JSON.stringify(roomStyle)};document.head.append(style);
+    }catch(error){window.giftRoom=sealed;console.warn('Using the sealed gift room',error.name);}
+  }});
+})()</script>`;
+controls=replace(controls,'function createLetter(',`const roomUpgrade=${JSON.stringify(upgrade).replaceAll('<','\\u003c')};
+const withRoom=before=>before.replace(/<head[^>]*>/i,tag=>tag+roomUpgrade);
+function createLetter(`);
+controls=replace(controls,'new Blob([template.before,','new Blob([withRoom(template.before),');
+controls=replace(controls,'frame.srcdoc=template.before+','frame.srcdoc=withRoom(template.before)+');
 const form=await read('src/invitation.html');
 let page=await read('index.html');
 const intro=page.indexOf('  <h1>Membuka suratmu');
