@@ -105,12 +105,6 @@ window.letter = {
     title: "My promise to you",
     text: "Princessku, aku janji bakal lebih sabar. Kalau kita beda pendapat, aku mau dengerin kamu sampai selesai sebelum aku jawab. Kalau aku butuh waktu buat tenang, aku akan bilang dan kita tentuin kapan lanjut ngobrol.\n\nAku tahu satu surat nggak cukup. Aku mau buktiin lewat caraku memperlakukan kamu, mulai hari ini."
   },
-  rooftop: {
-    cross: "Slide the cat across", closer: "A little closer…",
-    windows: "Light the four windows", lift: "Hold to lift the lanterns",
-    wish: "Make a wish…", trace: "Trace the heart",
-    line: "I’d cross the whole city for you."
-  },
   question: "Will u forgive me?",
   yes: {
     title: "Makasih, sayang",

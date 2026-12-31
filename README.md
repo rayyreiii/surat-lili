@@ -8,7 +8,7 @@ Buka **`index.html`** untuk membaca seluruh surat, atau **`parcels.html`** untuk
 
 1. Simpan perubahanmu dalam commit. Buka fork milikmu di GitHub dan pilih cabang **main**.
 2. Klik **Sync fork → Update branch**. Jika ada konflik, gabungkan perubahan di komputer agar hasil editmu tetap tersimpan.
-3. Untuk menerbitkan situs di akunmu, buka **Settings → Pages → Deploy from a branch**, pilih **main** dan **/ (root)**, lalu **Save**. Setelah deploy selesai, buka alamat yang ditampilkan di Pages. Gunakan alamat biasa tanpa kode undangan. Tambahkan `#gifts` untuk langsung membuka ruang hadiah atau `#cats` untuk langsung ke adegan kucing di atap.
+3. Untuk menerbitkan situs di akunmu, buka **Settings → Pages → Deploy from a branch**, pilih **main** dan **/ (root)**, lalu **Save**. Setelah deploy selesai, buka alamat yang ditampilkan di Pages. Gunakan alamat biasa tanpa kode undangan. Tambahkan `#gifts` untuk langsung membuka ruang hadiah.
 
 Jika memakai Git lokal dan salinanmu punya riwayat Git yang sama, jalankan dari folder fork. Tambahkan remote `upstream` sekali saja.
 
@@ -32,11 +32,8 @@ Mulai dari [custom.js](custom.js) dan letakkan media baru di folder `custom/`. F
 | Gambar hadiah berdasarkan ID | [gift-art.js](gift-art.js) |
 | Urutan halaman, navigasi, foto dan video | [app.js](app.js) |
 | Surat Tahun Baru yang menulis sendiri | [ink.js](ink.js) dan [ink.css](ink.css) |
-| Dua kucing di atap, lampion dan rasi bintang | [rooftop.js](rooftop.js) dan [rooftop.css](rooftop.css) |
 | Ruang hadiah, interaksi, progres, pesan terakhir | [gifts.js](gifts.js) dan [gifts.css](gifts.css) |
 | Lili, langit dan cincin | [florist.js](florist.js), [universe.js](universe.js), [ring.js](ring.js) |
-
-Nama di ucapan Tahun Baru dan di dalam hati mengikuti `window.letter.recipient`. Edit petunjuk interaksi lewat `window.letter.rooftop`.
 
 `{name}` dan `{from}` memakai nilai `recipient` dan `sender`. Jaga ID hadiah agar cocok dengan logika interaksinya. Tas kecil berisi dua pakaian. Tas besar berisi kotak dengan 16 hadiah. Ketuk setiap hadiah untuk melihat detailnya.
 
@@ -48,7 +45,6 @@ Buka kedua halaman di browser. Periksa juga foto, putar lagu dan video, lalu buk
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node verify-gifts.cjs
-node verify-rooftop.cjs
 node verify-letter.cjs
 ```
 
