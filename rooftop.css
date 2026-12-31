@@ -1,0 +1,48 @@
+@font-face{font-family:Moon;src:url('fonts/cormorant-garamond-500-italic.woff2') format('woff2');font-weight:500;font-style:italic;font-display:swap}
+body[data-scene=choice]:not(.answered){background:#101731;color:#fff4d9}
+body[data-scene=choice]:not(.answered) :is(#night,#skyline),.page.choice:not(.answered):before,.roof-stage [hidden]{display:none}
+.page.choice:not(.answered){display:block;margin:0;padding:0;max-width:none;min-height:100dvh;font-size:16px}
+.roof-stage{position:relative;isolation:isolate;width:100%;height:max(360px,100dvh);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pinch-zoom;--moon:italic 500 clamp(26px,4.5svh,44px)/1.1 Moon,Georgia,serif}
+.roof-stage canvas,.roof-targets,.roof-stage:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.roof-stage:after{content:"";background:linear-gradient(transparent 80%,#080921ab);z-index:0}
+.roof-targets{z-index:2}
+.roof-targets button{pointer-events:auto;position:absolute;min-width:44px;min-height:44px;transform:translate(-50%,-50%);border-radius:50%;touch-action:none}
+.roof-targets button:focus-visible{outline:2px dashed #fff4be}
+[data-act=jump] button{cursor:grab}
+[data-act=jump] button:active{cursor:grabbing}
+.roof-prompt,.roof-name,.roof-question{position:absolute;text-align:center;left:50%;transform:translate(-50%,-50%);width:95%;pointer-events:none;z-index:1;color:#fff6da;text-shadow:0 2px 6px #090b2f,0 0 18px #faaf7352}
+.roof-prompt,.roof-name{font:var(--moon);letter-spacing:-.018em}
+.roof-prompt{font-size:clamp(24px,min(7.6vw,5.6svh),43px);text-wrap:balance}
+.roof-prompt small{display:block;font:normal 13px/1.6 var(--serif);letter-spacing:.12em;margin-top:6px;color:#ffdbb0}
+.roof-name{white-space:nowrap;width:auto;color:#ffefce;text-shadow:0 0 12px #ffb35d,0 2px 5px #35204e}
+.roof-controls{position:absolute;z-index:3;bottom:max(7px,env(safe-area-inset-bottom));left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#f3e3f9}
+.roof-controls button{min-height:44px;min-width:44px;text-shadow:0 0 6px #080921;gap:6px}
+.roof-controls .roof-back{margin-left:-10px}
+.roof-skip .icon{width:16px}
+.roof-question{top:77.5%;visibility:hidden}
+.roof-question h1{font:var(--moon);font-size:clamp(30px,min(10vw,6svh),57px);color:#fff5e9;margin:0 0 clamp(12px,2.2svh,22px)}
+.roof-question h1.extended{font-size:clamp(22px,3.5svh,30px)}
+[data-act=ask] .roof-question{visibility:visible;animation:appear .7s both}
+[data-act=ask]:after{background:linear-gradient(transparent 57%,#0a1138cd 70%,#080921ed)}
+.page.choice .roof-stage .options{display:flex;gap:12px;align-items:center;justify-content:center;flex-direction:column;margin:0;pointer-events:auto}
+.page.choice .roof-stage .reply{min-height:clamp(44px,6.5svh,58px);width:min(82vw,325px);font-size:clamp(18px,5.5vw,24px);text-shadow:none;box-shadow:0 3px 0 #ba607c,0 8px 15px #08112f77}
+.page.choice .roof-stage .reply+.reply{background:#161c42dc;color:#fff0df;border-color:#f3b0c5;box-shadow:none}
+@media (min-aspect-ratio: 6/5), (max-height:630px){
+  .page.choice .roof-stage .options{flex-direction:row;gap:8px}
+  .page.choice .roof-stage .reply{width:auto;min-width:22%;padding:6px 14px;font-size:clamp(16px,4.2vw,22px)}
+  .page.choice .roof-stage .reply:before{width:20px;height:19px}
+  .roof-question{top:74%}
+}
+@media (max-height:480px){
+  .roof-question{top:76%}
+  .roof-question h1{margin-bottom:5px;font-size:27px}
+  .roof-prompt{font-size:23px}
+  .roof-controls{left:14px;right:14px;bottom:2px;font-size:12px}
+  .roof-controls .roof-back{margin-left:0}
+}
+.roof-stage:is([data-act=windows],[data-act=lift],[data-act=wish],[data-act=trace],[data-act=wishDone]):after{background:linear-gradient(transparent 61%,#090f2bc7 77%,#0c10308c)}
+.page.choice .roof-stage .reply:first-child{flex-shrink:0}
+@media(max-width:430px){
+  .page.choice .roof-stage .reply{font-size:clamp(16px,5vw,20px);gap:6px}
+  .page.choice .roof-stage .reply:before{width:20px;height:20px}
+}

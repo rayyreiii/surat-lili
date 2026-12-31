@@ -1,75 +1,118 @@
-// Run from the project root with Playwright and Chromium available.
-const browserType=process.env.BROWSER==='webkit'?'webkit':'chromium';
-const engine=require('playwright')[browserType];
-const fs=require('node:fs'),url=require('node:url'),assert=require('node:assert/strict');
-fs.mkdirSync('.private/unboxing',{recursive:true});
-const local=p=>url.pathToFileURL(process.cwd()+'/'+p).href;
-(async()=>{const browser=await engine.launch(browserType==='webkit'?{}:{args:['--enable-unsafe-swiftshader','--disable-background-timer-throttling']});
-try{
-const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
-const page=await context.newPage();page.setDefaultTimeout(6500);const errors=[];
-page.on('pageerror',err=>{console.error('ERROR',err.stack);errors.push(err.message)});
-const js=(fn,arg)=>page.evaluate(fn,arg);
-const wait=t=>page.waitForTimeout(t);
-const shoot=async(name,ms=140)=>{await wait(ms);await page.screenshot({path:'.private/unboxing/'+browserType+'-'+name+'.png'})};
-const go=async(i=7)=>js(i=>{document.getElementById('chapters').click();document.querySelector('[data-page="'+i+'"]').click()},i);
-const click=s=>js(s=>document.querySelector(s).click(),s);
-const tap=s=>page.locator(s).first().tap();
-const start=async (reduce=true,path='index.html')=>{await page.emulateMedia({reducedMotion:reduce?'reduce':'no-preference'});await page.goto(local(path));await page.waitForSelector('.cover');if(!reduce)await tap('.op-skip');await js(()=>document.fonts.ready);await wait(230);await go();};
-await start(true,process.argv[2]||'index.html');
-const count=async()=>js(()=>+document.querySelector('.parcel-meter progress').value);
-const final=async()=>page.locator('dialog.parcel-final[open]').count();
-const drag=async()=>{await page.mouse.move(145,380);await page.mouse.down();await page.mouse.move(223,393,{steps:8});await page.mouse.up()};
-const sel=id=>'[data-gift="'+id+'"]';
-let n=await count();
-const seen=new Set();
-const single=async id=>{
- console.log(id);
- await tap(sel(id));await page.waitForSelector('dialog.presented');assert.equal(await count(),n);
- const steps=page.locator('dialog .primary');
- for(let i=0;i<4 && !(await steps.innerText()).includes('Sudah')&&!(await steps.innerText()).includes('Kembali');i++)await steps.tap();
- assert.ok((await steps.innerText()).match(/Sudah|Kembali/));
- assert.equal(await final(),0);
- if(id==='capy-1'||id==='capy-5'){
-    assert.equal(await page.locator('.sealed-carton img').count(),1);
-    assert.equal(await page.locator('.toy-photo,.blouse-switch').count(),0);
-    await shoot(id+'-sealed');
-    await tap('.sealed-carton');await page.waitForSelector('dialog.near');await tap('.gv-zoom');
- }else if(id==='nails'){
-   for(let i=0;i<10;i++){
-    let s='[data-nail="'+i+'"]';await tap(s);assert.equal(await page.locator(s).getAttribute('aria-pressed'),'true');await tap(s);
-   }
- }else if(id.startsWith("lens-")){
-    for(let s of ['.cap-white','.cap-pink']){await tap(s);assert.equal(await page.locator(s).getAttribute('aria-pressed'),'true');}
- }else if(id==='liora'){
-    assert.ok(await js(()=>document.querySelector('.liora-mesh').dataset.vertices>50000));await tap('.blouse-switch');await page.waitForSelector('.blouse-photo');await tap('.blouse-switch');
- }else if(id==='lily-gift'){await tap('.true-bouquet');await page.waitForSelector('.true-bouquet.sway');}
- else if(id==='pink-ribbon'){await tap('.bow-jewel');await page.waitForSelector('dialog.near');await tap('.gv-zoom')}
- else if(id==='palette'){for(const el of await page.locator('.pan').all())await el.tap();assert.equal(await page.locator('.swatches .worn').count(),await page.locator('.pan').count())}
- else if(id.startsWith('puff-')){await tap('button.puff');await page.waitForSelector('.puff.squish')}
- else if(id.startsWith('pin-')){for(const el of await page.locator('.spot').all()){await el.tap();await tap('.gv-zoom')}}
- else if(id==='heart-ring'){await tap('.gv-undo');await shoot('closed-jewel');await tap('dialog .primary');}
- await drag();
- if(id==='liner'){assert.ok(await js(()=>document.querySelector('.sheet canvas').getContext('2d').getImageData(0,0,840,700).data.some(v=>v)));await tap('.wipe')}
- if(id==='hairfix'||id==='contact-b'||id==='capy-4')await shoot(id+'-turned');
- await tap('.gv-zoom');await page.waitForSelector('dialog.near');await tap('.gv-zoom');await steps.tap();await page.waitForSelector('dialog.gift-view',{state:'detached'});
- if(!seen.has(id))n++;seen.add(id);assert.equal(await count(),n);assert.equal(await final(),Number(n===27));assert.deepEqual(errors,[]);
-};
-console.log('packets',await page.locator('.packet').count());
-assert.equal(await page.locator('.capy-shelf .packet').count(),5);
-assert.equal(await page.locator('.packet[aria-disabled=true]').count(),0);
-for(const i of ['capy-1','capy-5','capy-2','capy-2','capy-3','capy-4','lily-gift','heart-ring'])await single(i);
-await tap('[data-bag=ivory]');await tap('[data-action=gift-step]');await single('liora');await single('wony');await tap('.page [data-action=back]');await tap('[data-bag=pink]');
-for(let i=0;i<5;i++)await tap('[data-action=gift-step]');
-await page.waitForSelector('.tray-open');
-for(let id of await js(()=>Array.from(document.querySelectorAll('.cell[data-gift]'),el=>el.dataset.gift)))await single(id);
-await shoot('end-'+n);console.log('checked',seen.size,n,errors);
-assert.equal(n,27);assert.equal(seen.size,27);
-const expected=await js(()=>{
-  const {recipient,sender,gifts}=window.letter;
-  return [gifts.delivery,gifts.wish,gifts.done].map(line=>line.replaceAll('{name}',recipient).replaceAll('{from}',sender));
-});
-assert.deepEqual(await page.locator('.closing-letter p').allTextContents(),expected);
-await tap('.parcel-final .primary');await wait(120);await tap('.page .actions .primary');await tap('.page .skip');await page.waitForSelector('.parcel-final');console.log('Final and replay passed');
+// Run from the repository root with Playwright and Chromium or WebKit installed.
+const assert = require('node:assert/strict');
+const {pathToFileURL} = require('node:url');
+const engine = process.env.BROWSER === 'webkit' ? 'webkit' : 'chromium';
+const playwright = require('playwright');
 
-}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+async function check() {
+  const browser = await playwright[engine].launch(engine === 'chromium'
+    ? {args:['--enable-unsafe-swiftshader']} : {});
+  try {
+    const page = await browser.newPage({
+      viewport:{width:390,height:844}, isMobile:true, hasTouch:true, reducedMotion:'reduce'
+    });
+    page.setDefaultTimeout(7000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const tap = selector => page.locator(selector).first().tap();
+    const entry = pathToFileURL(process.argv[2] || 'index.html').href;
+    await page.goto(entry);
+    await page.waitForSelector('.cover');
+    await page.evaluate(() => document.fonts.ready);
+    await tap('#chapters');
+    await tap('[data-page="7"]');
+    await page.waitForSelector('.gift-room');
+    const state = await page.evaluate(() => ({
+      ids: window.giftRoom.ids,
+      items: window.letter.gifts.items.map(item => item.id),
+      done: window.letter.gifts.done.replaceAll('{name}', () => window.letter.recipient)
+        .replaceAll('{from}', () => window.letter.sender)
+    }));
+    assert.equal(new Set(state.ids).size, 18);
+    assert.deepEqual(state.ids.sort(), state.items.sort());
+    const seen = new Set();
+    async function inspect(id) {
+      console.log(engine, id);
+      await tap('[data-gift="'+id+'"]');
+      const viewer = page.locator('dialog.gift-view[open]');
+      await viewer.waitFor();
+      assert.equal(await viewer.locator('.thing.'+id).count(), 1);
+      await viewer.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+      const step = viewer.locator('.primary');
+      let count = 0;
+      while (await step.innerText() !== 'Kembali ke meja') {
+        assert.ok(++count <= 3, 'Unboxing stalled at '+id);
+        await step.tap();
+      }
+      if (count) {
+        await tap('.gv-undo');
+        await step.tap();
+      }
+      if (id === 'nails') {
+        assert.equal(await viewer.locator('.nail').count(), 10);
+        for (const nail of await viewer.locator('.nail').all()) {
+          await nail.tap();
+          assert.equal(await nail.getAttribute('aria-pressed'), 'true');
+          await nail.tap();
+        }
+      } else if (id.startsWith('lens-')) {
+        for (const cap of await viewer.locator('.well button').all()) {
+          await cap.tap();
+          assert.equal(await cap.getAttribute('aria-pressed'), 'true');
+        }
+      } else if (id === 'palette') {
+        for (const pan of await viewer.locator('.pan').all()) await pan.tap();
+        assert.equal(await viewer.locator('.swatches .worn').count(), await viewer.locator('.pan').count());
+      } else if (id.startsWith('puff-')) {
+        await viewer.locator('button.puff').tap();
+        await page.waitForSelector('.puff.squish');
+      } else if (id.startsWith('pin-')) {
+        for (const spot of await viewer.locator('.spot').all()) {
+          await spot.tap();
+          await tap('.gv-zoom');
+        }
+      }
+      await page.mouse.move(145,380);
+      await page.mouse.down();
+      await page.mouse.move(223,393,{steps:8});
+      await page.mouse.up();
+      if (id === 'liner') {
+        assert.ok(await viewer.locator('.sheet canvas').evaluate(canvas =>
+          canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some(value => value)));
+        await tap('.wipe');
+      }
+      await tap('.gv-zoom');
+      await page.waitForSelector('dialog.near');
+      await tap('.gv-zoom');
+      await step.tap();
+      await viewer.waitFor({state:'detached'});
+      seen.add(id);
+      assert.equal(await page.locator('[data-gift].seen').count(), seen.size);
+      assert.deepEqual(errors, []);
+    }
+    await tap('[data-bag=ivory]');
+    await tap('[data-action=gift-step]');
+    await inspect('liora');
+    await inspect('wony');
+    await tap('.page [data-action=back]');
+    await tap('[data-bag=pink]');
+    for (let i=0; i<5; i++) await tap('[data-action=gift-step]');
+    await page.waitForSelector('.tray-open');
+    const ids = await page.locator('.cell[data-gift]').evaluateAll(els => els.map(el => el.dataset.gift));
+    assert.equal(ids.length, 16);
+    for (const id of ids) await inspect(id);
+    assert.equal(seen.size, 18);
+    assert.equal(await page.locator('.gift-hint').textContent(), state.done);
+    await tap('[data-action=gift-step]');
+    await page.waitForSelector('.page.promise');
+    await page.goto(entry+'#gifts');
+    await page.reload();
+    await page.waitForSelector('.gift-room');
+    assert.equal(await page.locator('[data-gift].seen').count(), 0);
+    assert.deepEqual(errors, []);
+    console.log(engine, 'passed all 18 gifts, ending, promise and direct link');
+  } finally {
+    await browser.close();
+  }
+}
+check().catch(error => { console.error(error); process.exitCode=1; });
