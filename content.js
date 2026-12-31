@@ -1,7 +1,7 @@
 // Shared defaults. Put fork-specific changes in custom.js to keep future merges simple.
 // {name} and {from} will use recipient and sender, respectively.
 window.letter = {
-  recipient: "Aurel",
+  recipient: "sayang",
   sender: "aku",
   year: "2027",
   words: {
@@ -12,7 +12,7 @@ window.letter = {
   },
   coverNote: "Ada surat kecil buat kamu di awal tahun ini.",
   newYear: {
-    title: "Happy New Year, {name}",
+    title: "Happy New Year, cantik",
     text: "Hai, {name}.\n\nDari semua hal yang aku tunggu di tahun baru ini, salah satunya sederhana banget. Aku pengin denger kamu bilang, “Eh, aku mau cerita.”\n\nI’m all ears, buby. Ceritain yang seru, yang bikin capek, sampai hal kecil yang bikin kamu ketawa sendiri."
   },
   wish: "Semoga tahun ini lembut sama kamu. Semoga kita punya banyak waktu buat hal-hal kecil seperti itu.",
@@ -26,8 +26,8 @@ window.letter = {
   // Framing is [horizontal position %, vertical position %, zoom %].
   showCaptions: false,
   prints: [
-    {title:"Matchy matchy", photo:"photos/matching.webp", frame:[41,100,166],art:1,caption:""},
-    {title:"Miaw <3", photo:"photos/snow.webp", frame:[50,77,100],art:2,caption:""}
+    {title:"Aurel · pita", photo:"photos/aurel-bow.png", frame:[50,30,100],art:1,caption:""},
+    {title:"Aurel · stroberi", photo:"photos/aurel-strawberry.png", frame:[50,35,100],art:2,caption:""}
   ],
   sky: {
     title:"I love u in every universe", text:"Kalau kita ketemu lagi di server lain, aku tetep nyari kamu duluan.",
@@ -76,15 +76,17 @@ window.letter = {
   // Keep the gift IDs in sync with gifts.js.
   gifts: {
     title: "Little things for you",
-    hint: "Ada dua tas di meja, {name}. Mulai dari yang kecil?",
-    done: "I wish I could see your smile while opening every little thing.",
+    hint: "Mau buka yang mana, {name}?",
+    delivery: "hehe, itu semua hadiahnya udah aku kirim ke depan rumah kamuuu ♡",
+    wish: "semoga kamu suka semuanya yaa.",
+    done: "there are still so many little things I want to give you. but most importantly, I hope these gifts make you smile.",
     items: [
       { id: "liora", name: "Liora Blouse Milkmaid Top", note: "A little outfit for my prettiest girl." },
       { id: "wony", name: "Wony Top", note: "Yang ini pink. Aku langsung kepikiran kamu." },
       { id: "pin-bunny-white", name: "Flower Knows Hair Pin · White Bunny", note: "Little pretty things for my pretty princess." },
       { id: "pin-bunny-pink", name: "Flower Knows Hair Pin · Pink Bunny", note: "Dua kelinci, nempel terus. Kayak kita." },
-      { id: "pin-snow-lilac", name: "Flower Knows Hair Pin · Snowflake Lilac", note: "Inget foto kita di salju? Yang ini bisa kamu pakai." },
-      { id: "pin-snow-pink", name: "Flower Knows Hair Pin · Snowflake Pink", note: "Kembarannya. Biar kiri kanan kebagian." },
+      { id: "pink-ribbon", name: "Pita satin pink · liontin hati", note: "Pita kecil buat rambut cantikmu. Lihat hati kecilnya, deh." },
+      { id: "pin-snow-pink", name: "Flower Knows Hair Pin · Snowflake Pink", note: "Kayak salju waktu kita berdiri di bawah lampu itu." },
       { id: "puff-1", name: "Flower Knows Heart Powder Puff", note: "Lembut banget. Tapi masih kalah gemes sama kamu." },
       { id: "puff-2", name: "Flower Knows Heart Powder Puff", note: "Satu lagi, buat di tas kamu." },
       { id: "palette", name: "Flower Knows Strawberry Cupid Eyeshadow Palette", note: "Because you deserve to feel as pretty as you make my world feel." },
@@ -93,10 +95,19 @@ window.letter = {
       { id: "blush", name: "Flower Knows Strawberry Rococo Embossed Blush · Angel Chanson", note: "Buat pipi kamu. Semoga sering merah karena aku juga." },
       { id: "comb", name: "Flower Knows 10th Anniversary Accessories Comb · Strawberry", note: "Sisir stroberi buat princessku." },
       { id: "brush", name: "Flower Knows Snow Ballet Blush Brush · Rose Pink Crystal", note: "Gagangnya kayak kristal, secantik yang bakal pakai." },
-      { id: "lens-1", name: "MilkCreek Kitty Pink Soft Contact Lenses", note: "Mata kamu udah cantik. Ini cuma tambahan pink sedikit." },
-      { id: "lens-2", name: "MilkCreek Kitty Pink Soft Contact Lenses", note: "Yang kedua, biar kamu punya cadangan." },
+      { id: "lens-1", name: "MilkCreek · kotak perawatan lensa 01", note: "Yang tutupnya pink ini buat di rumah, buby." },
+      { id: "lens-2", name: "MilkCreek · kotak perawatan lensa 02", note: "Yang satu ini bisa ikut kamu ke mana-mana." },
       { id: "nails", name: "Red Blooming Flowers Press-On Nails", note: "Sepuluh jari, bunganya mekar semua." },
-      { id: "hairfix", name: "Savjana Rani Hair Fix · Brown", note: "Buat rambut kecil yang suka bandel." }
+      { id: "hairfix", name: "Savjana Rani Hair Fix · Brown", note: "Buat rambut kecil yang suka bandel." },
+      { id: "contact-a", name: "Softlens pink · 01", note: "Aku tetep paling suka lihat mata kamu pas lagi ketawa." },
+      { id: "contact-b", name: "Softlens pink · 02", note: "Sepasang, kayak dua meong di atap tadi." },
+      { id: "capy-1", name: "CRYBABY · Crying Again", note: "Kira-kira dapet yang mana ya, sayang?" },
+      { id: "capy-2", name: "CRYBABY · Crying Round n Round", note: "Lihat pipinya itu, cantik. Gemes banget, kan?" },
+      { id: "capy-3", name: "CRYBABY · Round n Round Pink", note: "Yang pink ini langsung bikin aku inget kamu, buby." },
+      { id: "capy-4", name: "CRYBABY · Cry Me an Ocean", note: "Kecil-kecil, tapi mukanya paling niat. Kayak siapa, gemesku?" },
+      { id: "capy-5", name: "CRYBABY · Crying Again Card Holder", note: "Nanti pas dibuka, kasih lihat aku juga ya, manisku." },
+      { id: "lily-gift", name: "Lili pink buat kamu", note: "Kali ini lilinya bisa kamu peluk beneran, princessku." },
+      { id: "heart-ring", name: "S925 · Angel Heart", note: "Hati kecil warna pink, persis yang aku pilih buat kamu." }
     ]
   },
   promise: {
@@ -104,12 +115,6 @@ window.letter = {
     reveal: "Cincin kecil ini buat ngingetin aku sama janjiku ke kamu.",
     title: "My promise to you",
     text: "Princessku, aku janji bakal lebih sabar. Kalau kita beda pendapat, aku mau dengerin kamu sampai selesai sebelum aku jawab. Kalau aku butuh waktu buat tenang, aku akan bilang dan kita tentuin kapan lanjut ngobrol.\n\nAku tahu satu surat nggak cukup. Aku mau buktiin lewat caraku memperlakukan kamu, mulai hari ini."
-  },
-  rooftop: {
-    cross: "Slide the cat across", closer: "A little closer…",
-    windows: "Light the four windows", lift: "Hold to lift the lanterns",
-    wish: "Make a wish…", trace: "Trace the heart",
-    line: "I’d cross the whole city for you."
   },
   question: "Will u forgive me?",
   yes: {
