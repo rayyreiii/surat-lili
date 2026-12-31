@@ -10,7 +10,7 @@
   let page = 0, memory = 0, song = 0, bloomed = false, transition = false;
   let answer = '', readingAgain = false;
   let ringShown = false, readingPromise = false;
-  let portrait=-1, apologyOpen=false, orbitScene, giftScene, roofScene;
+  let portrait=-1, apologyOpen=false, orbitScene, giftScene, roofScene, inkScene, letterWritten=false;
   const viewed = new Set();
   const icons = {
     headset:'<path d="M3 15v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2ZM21 13h-4v8h2a2 2 0 0 0 2-2Z"/>',
@@ -406,6 +406,7 @@
     releaseFilm();orbitScene?.destroy();orbitScene=null;
     giftScene?.destroy();giftScene=null;
     roofScene?.destroy();roofScene=null;
+    inkScene?.destroy();inkScene=null;
     cancelIntro?.();cancelIntro=null;
     clearTimeout(skipTimer);transition=false;$('chapters').disabled=false;stage.classList.remove('opening');
     document.querySelectorAll('.fire-trail').forEach(n=>n.remove());
@@ -441,6 +442,7 @@
       const details=el.querySelector('.wish');
       details.ontoggle=()=>{if(details.open){const r=details.getBoundingClientRect();light.launch(r.left+16,r.top+12,true,true);details.scrollIntoView({block:'nearest',behavior:reduce.matches?'instant':'smooth'});}};
       light.trail(el);
+      if(!letterWritten&&!reduce.matches)inkScene=window.writeLetter?.(el.querySelector('.paper'),{icon,onDone(){letterWritten=true;}});
     }
     if(page===3){
       mountFilm(el,c.memories[memory]);
@@ -490,7 +492,7 @@
     readingAgain = again;
     if(!again && !fromPromise) answer = '';
     if(index===0) {
-      memory=0; viewed.clear(); bloomed=false;window.giftRoom.reset();
+      memory=0; viewed.clear(); bloomed=false;letterWritten=false;window.giftRoom.reset();
     }
     if(index===7)bloomed=true;
     if(index === 8) { bloomed = true; readingPromise=again;ringShown=again; }

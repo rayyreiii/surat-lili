@@ -1,0 +1,19 @@
+/* Handwriting for the New Year letter. The motion lives in ink.js. */
+@font-face{font-family:Caveat;src:url('fonts/caveat.woff2') format('woff2');font-weight:400 700;font-display:swap}
+.page.newYear .paper{--script:Caveat,Hand,cursive;color:#4b1424}
+.page.newYear .paper h1{font-size:clamp(33px,9.6vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.01em}
+.page.newYear .paper .body-copy{font:500 clamp(25px,6.7vw,29px)/34px var(--script)}
+.page.newYear .paper .signature{font:500 31px/34px var(--script)}
+.to-write:not(.writing) :is(h1,.body-copy,.signature){opacity:0}
+.ink-line{display:block;width:fit-content;min-height:1lh;white-space:nowrap;--ink:0;clip-path:inset(-14px calc(100% + 8px - var(--ink)*(100% + 20px)) -14px -8px)}
+.ink-hand{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .5s;mix-blend-mode:multiply}
+.writing .ink-hand{opacity:1}
+.ink-hand.away{opacity:0}
+.ink-paused .ink-hand{opacity:.35}
+.ink-hand svg{position:absolute;left:-20px;top:-160px;width:380px;height:340px;overflow:visible;will-change:transform;fill:#6d4650}
+.ink-hand .pen{opacity:.3;filter:blur(3.5px)}
+.ink-hand .palm{opacity:.24;filter:blur(8px)}
+.ink-bar{position:fixed;z-index:6;left:50%;bottom:calc(var(--bar) + 12px);display:flex;gap:2px;padding:0 8px;border-radius:30px;background:#fff6ecf2;border:1px solid #d9919f;box-shadow:0 3px 14px #702a4633;transform:translateX(-50%);color:var(--berry);white-space:nowrap}
+.ink-bar button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 13px;font:16px var(--serif)}
+.ink-bar button+button{border-left:1px dashed #d9919f}
+.ink-bar .icon{width:15px;height:15px}

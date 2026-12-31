@@ -31,6 +31,7 @@ Mulai dari [custom.js](custom.js) dan letakkan media baru di folder `custom/`. F
 | Nama, surat, playlist, dua foto Tahun Baru, kenangan, potret, pesan hadiah | [content.js](content.js) |
 | Gambar hadiah berdasarkan ID | [gift-art.js](gift-art.js) |
 | Urutan halaman, navigasi, foto dan video | [app.js](app.js) |
+| Surat Tahun Baru yang menulis sendiri | [ink.js](ink.js) dan [ink.css](ink.css) |
 | Dua kucing di atap, lampion dan rasi bintang | [rooftop.js](rooftop.js) dan [rooftop.css](rooftop.css) |
 | Ruang hadiah, interaksi, progres, pesan terakhir | [gifts.js](gifts.js) dan [gifts.css](gifts.css) |
 | Lili, langit dan cincin | [florist.js](florist.js), [universe.js](universe.js), [ring.js](ring.js) |
@@ -48,6 +49,7 @@ npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node verify-gifts.cjs
 node verify-rooftop.cjs
+node verify-letter.cjs
 ```
 
 Untuk WebKit, pasang dengan `npx playwright install webkit` dan atur variabel lingkungan `BROWSER` ke `webkit` sebelum menjalankan tes. Tangkapan layar pengujian disimpan di `.private/unboxing/` dan diabaikan Git.
