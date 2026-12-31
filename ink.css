@@ -19,6 +19,7 @@
 .ink-bar .icon{width:15px;height:15px}
 /* A tall sheet would lean off the screen, so long letters hang straight. */
 :is(.page.newYear,.page.promise) .paper.long{transform:none;animation:none}
+.opened-note .paper.long{transform:none;animation:appear .8s ease-out both}
 /* The letter has the wide page to itself. */
 @media(min-width:850px){.page.newYear,[data-reading=yes] .page.promise:has(.long){grid-template-columns:minmax(0,635px);justify-content:center}}
 /* The typed promise sits on the ruled lines. */
