@@ -3,9 +3,9 @@
   const c = window.letter;
   const words = c.words;
   const $ = id => document.getElementById(id);
-  const stage = $('stage'), menu = $('contents'), audio = $('song');
+  const stage = $('stage'), menu = $('contents'), audio = window.songPlayer;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const labels = ['Sampul', 'Happy New Year', 'Our playlist', 'Favorite memories', 'Every universe', 'Surat maaf', 'A bouquet for you', 'Little things for you', 'My promise', 'One question'];
+  const labels = ['Sampul', 'Happy New Year', 'Songs for You ♡', 'Favorite memories', 'Every universe', 'Surat maaf', 'A bouquet for you', 'Little things for you', 'My promise', 'One question'];
   const scenes = ['cover', 'newYear', 'playlist', 'memories', 'universe', 'apology', 'bouquet', 'gifts', 'promise', 'choice'];
   let page = 0, memory = 0, song = 0, bloomed = false, transition = false;
   let answer = '', readingAgain = false;
@@ -79,6 +79,7 @@
       <span>${txt(track.title)}</span><small>${txt(track.artist)}</small>${icon('play')}</button>`).join('')}</div>${link}</div>
     <div class="duet">${pair('listen')}<input id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posisi lagu">
     <p><span id="elapsed">0:00</span> <span id="duration">0:00</span></p></div>
+    <figure class="song-video"><figcaption></figcaption></figure>
     ${nav('Kenangan kita')}`;
   }
   function fireworks(active,sky=false){
@@ -399,6 +400,7 @@
     clearTimeout(skipTimer);transition=false;$('chapters').disabled=false;stage.classList.remove('opening');
     document.querySelectorAll('.fire-trail').forEach(n=>n.remove());
     flowerScene?.destroy();flowerScene=null;
+    audio.unmount();
     const scene=scenes[page];
     if(page===3)viewed.add(memory);
     if(page===1||page===3){
@@ -417,6 +419,7 @@
     stage.replaceChildren(el);
     document.title=page===0?words.salutation+' '+(words.dear||c.recipient):labels[page]+' · '+c.year;
     updatePlayback();
+    if(page===2)audio.mount(el.querySelector('.song-video'));
     if(focus){
       window.scrollTo(0,0);stage.focus({preventScroll:true});
       $('announcement').textContent=el.querySelector('h1').textContent;
@@ -488,13 +491,15 @@
   }
 
   function updatePlayback(){
-    const playing=!audio.paused&&!audio.ended;
+    const playing=!audio.paused&&!audio.ended,active=playing||audio.waiting;
     document.body.classList.toggle('playing',playing);
     $('sound').innerHTML=icon('headset');
     $('sound').setAttribute('aria-pressed',playing);
     $('sound').setAttribute('aria-label',playing?'Jeda musik':'Putar musik');
     stage.querySelectorAll('[data-track]').forEach((btn,i)=>{
-      btn.querySelector('svg').outerHTML=icon(i===song&&playing?'pause':'play');
+      btn.querySelector('svg').outerHTML=icon(i===song&&active?'pause':'play');
+      btn.setAttribute('aria-pressed',i===song);
+      btn.classList.toggle('now',i===song&&playing);btn.classList.toggle('soon',i===song&&active&&!playing);
     });
     updateTime();
   }
@@ -509,42 +514,37 @@
     $('duration').textContent = clock(audio.duration);
     $('elapsed').textContent = clock(audio.currentTime);
   }
-  function loadSong() {
-    audio.src=c.tracks[song].src;
-    audio.volume = .65;
+  function loadSong(){audio.load(c.tracks[song]);}
+  function play(){
+    // The video has to stay on its own page, so the headset leads back to the songs.
+    if(page!==2)move(2);
+    stage.querySelector('.playlist')?.classList.add('with-video');
+    songHint('');audio.play();
   }
-  async function play() {
-    try { await audio.play(); }
-    catch(err) {
-      if(err.name==='AbortError') return;
-      $('announcement').textContent = 'Lagunya belum bisa diputar.';
-      const message=document.createElement('div');
-      message.className='notice'; message.textContent = 'Lagunya belum bisa diputar.';
-      document.body.append(message);
-      setTimeout(()=>message.remove(),3200);
-    }
-  }
-  const toggleMusic = () => audio.paused ? play() : audio.pause();
+  function songHint(text){const line=stage.querySelector('.song-video figcaption');if(line)line.textContent=text;}
+  const toggleMusic = () => audio.paused&&!audio.waiting ? play() : audio.pause();
   function changeSong(i) {
     const n = c.tracks.length;
     song = (i+n)%n;
     loadSong();
-    if (page === 2) {
-      const action = document.activeElement?.dataset?.action;
-      const row = document.activeElement?.dataset?.track;
-      const oldScroll=stage.querySelector('.queue').scrollTop;
-      draw(false);
-      stage.querySelector('.page').style.animation='none';
-      stage.querySelector('.queue').scrollTop=oldScroll;
-      if (row !== undefined) stage.querySelector(`[data-track="${row}"]`)?.focus({preventScroll:true});
-      else if (action) stage.querySelector(`[data-action="${action}"]`)?.focus({preventScroll:true});
-    }
     play();
   }
   $('sound').onclick = toggleMusic;
   audio.addEventListener('ended',()=>changeSong(song+1));
   for (const event of ['play','pause','error']) audio.addEventListener(event, updatePlayback);
-  for (const event of ['timeupdate','loadedmetadata']) audio.addEventListener(event,updateTime);
+  audio.addEventListener('timeupdate',updateTime);
+  audio.addEventListener('play',()=>{if(!audio.paused)songHint('');});
+  // During an advert the video has to be in view, so it can be skipped there.
+  for (const [event,text] of [['blocked','Ketuk videonya untuk mulai ♡'],['slow','Sebentar ya, lagunya nyusul ♡']]) audio.addEventListener(event,()=>{
+    songHint(text);
+    stage.querySelector('.song-video')?.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});
+  });
+  audio.addEventListener('error',()=>{
+    $('announcement').textContent='Lagunya belum bisa diputar.';
+    const message=document.createElement('div');
+    message.className='notice';message.textContent='Lagunya belum bisa diputar.';
+    document.body.append(message);setTimeout(()=>message.remove(),3200);
+  });
   stage.addEventListener('input',e=>{
     if(e.target.id==='seek' && isFinite(audio.duration)) { audio.currentTime=audio.duration*Number(e.target.value)/100;updateTime(); }
   });

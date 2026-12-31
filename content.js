@@ -6,7 +6,7 @@ window.letter = {
   year: "2027",
   words: {
     greeting: "Happy New Year", salutation: "For you,", dear: "sayang", signoff: "With love,",
-    open: "Buka surat", playlist: "Our playlist",
+    open: "Buka surat", playlist: "Songs for You ♡",
     memories: "Favorite memories", bouquet: "Lilies for you",
     yes: "Yes", time: "I think I need more time 🙁"
   },
@@ -15,12 +15,13 @@ window.letter = {
     title: "HAPPYYY NEW YEAR, SAYANGGG 💗",
     text: "another year begins, and before anything else, i just want to say how grateful i am to have you in my life. sometimes aku masih suka mikir, dari sekian banyak orang di dunia ini, kok bisa ya orang secantik kamu milih aku :)), how lucky am i to have met someone like youuu. and honestly, getting to know you has been one of the sweetest things in my life.\n\nsebelumnyaa makasihh karena udah hadir di hidup aku dan membawa banyak hal kecil yang ternyata berarti banget buat aku. makasih untuk semua cerita random kamu, candaan kamu, tingkah gemes kamu,semua yang kamu ceritainn. i love knowing all those little things about youuu.\n\nthank you for being my favorite person. makasih karna cuma kehadiran kamu aja bisa buat hari hari aku terasa spesial setiap harinya.. thank you for all the little moments we've shared. makasih udah selalu luangin waktu buat aku, udah mau dengerin cerita aku, sayang sama aku , selalu ada buat akuu , dan yang paling penting udah sabar sama aku 🥹\n\naku juga mau bilang kalau aku suka banget liat kamu menjadi diri kamu sendiri. aku suka pas kamu excited cerita tentang sesuatu yang kamu suka, pas kamu tunjukin sisi manja dan gemes kamu, pas kamu lagi cerita random , dan kamu menjadi aurel dengan segala keunikan kamu. PLEASE NEVER LOSE THAT PART OF YOUUU!! aku harap kamu engga pernah merasa harus menjadi orang lain untuk bisa disukai atau dihargai. i love you just the way you are.\n\nand of course, i still want to know more about youuu!! masih banyak hal yang ingin aku denger , masih banyak kesukaan kamu yang ingin aku tauu , masih banyak cerita yang ingin kamu bagi, dan masih banyak little moments yang ingin aku alami bersama kamu. i hope we get to create more beautiful memories, laugh over silly things, share our random thoughts, and celebrate even the smallest achievements together.\n\naku ga tauu semua hal apa yang akan kita temui di tahun ini, tapi aku berharap akan ada banyak hal baik yang menunggu kita. aku ingin kita terus belajar memahami satu sama lain, saling menghargai, dan menikmati setiap momen yang kita punya. pelan pelan aja yaa sayang, one day at a time.\n\nonce again, HAPPY NEW YEAR, MY FAVORITE GIRLLLL!! thank you for existing, thank you for being youu , and thank you for being someone who means so much to me. i hope you never forget how precious you are and how much happiness you deserve.\n\ni love youuu so much, sayangkuuu!! my princess, my baby, my favorite girl. here's to another year of beautiful memories and hopefully many more stories together. Aamiin :33 💗"
   },
-  playlistNote: "Kalau kamu mau, putar satu sambil baca suratku.",
+  playlistNote: "Every song has a little piece of my heart in it. I hope you feel it.",
   playlistUrl: "",
+  // Only the part between from and to is played, in seconds.
   tracks: [
-    { title: "Midnight Lilies", artist: "Piano", src: "audio/lilies.mp3", art: 2 },
-    { title: "Paper Stars", artist: "Music box", src: "audio/paper.mp3", art: 1 },
-    { title: "Sunday Morning", artist: "Acoustic", src: "audio/dawn.mp3", art: 0 }
+    { title: "Chorus", artist: "LANY", youtube: "gN79oyvYE-Q", from: 98, to: 180 },
+    { title: "The Only Exception", artist: "Paramore", youtube: "z1wI2neoJSE", from: 85, to: 170 },
+    { title: "Iris", artist: "Goo Goo Dolls", youtube: "DaiFxWaB_5A", from: 0, to: 75 }
   ],
   // Framing is [horizontal position %, vertical position %, zoom %].
   showCaptions: false,

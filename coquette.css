@@ -159,3 +159,18 @@ body[data-scene=choice]{background:linear-gradient(#ffc1d7,#ffe1df 58%,#ffb9aa)}
  .orbit-sky{flex-basis:195px;min-height:195px}
  .page.promise .jewel-box{width:min(105%,49svh)}
 }
+/* Songs from YouTube. The video sits in a photo frame under the cats, once a song has been chosen. */
+.songs{position:relative;z-index:2}
+.queue .now span,.queue .now small{color:#ffd3e2}
+.queue .now span{animation:song-glow 3.2s ease-in-out infinite}
+.queue .now small:after{content:" ♡";color:#ff9dbf}
+.queue .soon .icon{animation:song-wait 1s ease-in-out infinite alternate}
+@keyframes song-glow{50%{text-shadow:0 0 16px #ff9dbf9c}}
+@keyframes song-wait{to{opacity:.35}}
+.song-video{position:absolute;left:0;right:0;bottom:calc(var(--bar) + 30px);width:min(calc(100% - 48px),340px);margin:auto;padding:9px 9px 34px;background:#fff8ee;box-shadow:0 1px 1px #0003,0 9px 24px #26081a80;transform:rotate(-1.2deg);visibility:hidden}
+.song-video iframe{display:block;width:100%;height:200px;border:0;background:#2b1021}
+.song-video figcaption{position:absolute;left:9px;right:9px;bottom:3px;height:30px;text-align:center;font:22px/30px var(--script);color:#8c3455}
+.with-video{min-height:calc(100svh + 290px);padding-bottom:calc(var(--bar) + 308px)}
+.with-video .song-video{visibility:visible;animation:appear .5s both}
+@media(min-width:850px){.song-video{left:auto;right:calc(var(--edge) + 90px)}.duet:after{transform:translate(-3vw,-2%) rotate(-1.2deg)}}
+@media(prefers-reduced-motion:reduce){.queue .now span,.queue .soon .icon,.with-video .song-video{animation:none}}
