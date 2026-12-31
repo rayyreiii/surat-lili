@@ -5,12 +5,12 @@
   const $ = id => document.getElementById(id);
   const stage = $('stage'), menu = $('contents'), audio = window.songPlayer;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const labels = ['Sampul', 'Happy New Year', 'Songs for You ♡', 'Favorite memories', 'Every universe', 'Surat maaf', 'A bouquet for you', 'Little things for you', 'My promise', 'One question'];
-  const scenes = ['cover', 'newYear', 'playlist', 'memories', 'universe', 'apology', 'bouquet', 'gifts', 'promise', 'choice'];
+  const labels = ['Sampul', 'Happy New Year', 'Songs for You ♡', 'Favorite memories', 'Every universe', 'Surat maaf', 'A bouquet for you', 'Little things for you', 'My promise', 'Our Wishes for 2027 ♡', 'One question'];
+  const scenes = ['cover', 'newYear', 'playlist', 'memories', 'universe', 'apology', 'bouquet', 'gifts', 'promise', 'wishes', 'choice'];
   let page = 0, memory = 0, song = 0, bloomed = false, transition = false;
   let answer = '', readingAgain = false;
   let ringShown = false, readingPromise = false;
-  let portrait=-1, apologyOpen=false, orbitScene, giftScene, inkScene, letterWritten=false;
+  let portrait=-1, apologyOpen=false, orbitScene, giftScene, inkScene, letterWritten=false, wishesOpened=false;
   const viewed = new Set();
   const icons = {
     headset:'<path d="M3 15v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2ZM21 13h-4v8h2a2 2 0 0 0 2-2Z"/>',
@@ -33,7 +33,7 @@
   function button(action, text, glyph = '', style = 'primary', a11y = '') {
     return `<button type="button" class="${style}" data-action="${action}" ${a11y ? 'aria-label="'+escape(a11y)+'"' : ''}>${text}${glyph ? icon(glyph) : ''}</button>`;
   }
-  const times=['23.59','00.00','00.20','00.45','01.30','02.10','03.30','04.10','04.50','05.40'];
+  const times=['23.59','00.00','00.20','00.45','01.30','02.10','03.30','04.10','04.50','05.20','05.40'];
   const light=window.rooftopLight;
   let flowerScene,skipTimer,cancelIntro;
   function begin(){
@@ -70,7 +70,26 @@
       <div class="signature">${txt(words.signoff)} ${txt(c.sender)}</div>
       </article>
       ${readingAgain?'<div class="actions">'+button('return','Kembali')+'</div>':
-        nav(({newYear:txt(words.playlist),apology:'Bunga buat kamu',promise:'Satu pertanyaan'})[type])}`;
+        nav(({newYear:txt(words.playlist),apology:'Bunga buat kamu',promise:'Harapan kita'})[type])}`;
+  }
+  function wishes(){
+    const note=c.wishes,first=!wishesOpened;
+    wishesOpened=true;
+    // [kind, left %, size, seconds, delay, resting height %]
+    const air=[['h',4,15,15,0,12],['p',93,9,18,2,18],['s',12,13,13,5,30],['h',88,12,17,7,42],['p',2,7,14,9,55],['s',96,12,16,4,63],['p',22,8,19,11,8],['h',70,13,16,13,10],['s',50,10,18,8,5],['p',80,7,15,14,74],['h',1,11,18,12,80],['s',35,11,15,1,88]];
+    return `<div class="wish-air" aria-hidden="true">${air.map(([k,x,s,t,d,y])=>`<i class="${k}" style="--x:${x}%;--s:${s}px;--t:${t}s;--d:-${d}s;--y:${y}%"></i>`).join('')}</div>
+      <div class="wish-head">${heading(note.title)}<p>${txt(note.intro)}</p></div>
+      <div class="wish-sheet${first&&!reduce.matches?' unfolding':''}">
+        <article class="wish-paper"><span class="pearls" aria-hidden="true"></span>
+          <p class="wish-hello">${txt(note.greeting)}</p>
+          <div class="wish-body">${note.text.split('\n\n').map(p=>'<p>'+txt(p)+'</p>').join('')}</div>
+          <div class="wish-close"><span class="pearls" aria-hidden="true"></span><p>${txt(note.closing)}</p><p class="wish-sign">${txt(note.signature)}</p></div>
+        </article><span class="wish-roll" aria-hidden="true"></span>
+        ${bow()}${['one','two','three'].map((n,i)=>`<div class="wish-lily ${n}" aria-hidden="true"><canvas data-lily="${i}"></canvas></div>`).join('')}
+      </div>
+      <div class="wish-cats" aria-hidden="true">${pair('close')}</div>
+      <p class="wish-made">${txt(note.made)}</p>
+      <div class="actions wish-next">${button('back','','back','back','Halaman sebelumnya')}${button('next','<span>'+txt(note.next)+'</span><span class="heart-step">'+icon('next')+'</span>')}</div>`;
   }
   function renderPlaylist(){
     const link=/^https:\/\//i.test(c.playlistUrl)?`<a class="external" href="${escape(c.playlistUrl)}" target="_blank" rel="noopener noreferrer">Buka playlist ↗</a>`:'';
@@ -396,7 +415,7 @@
     skipTimer=setTimeout(finishOpen,1600);
   }
   const renderers={cover,playlist:renderPlaylist,memories,bouquet,gifts,choice:decision,
-    newYear:()=>letter('newYear'),universe,apology,promise:promisePage};
+    newYear:()=>letter('newYear'),universe,apology,promise:promisePage,wishes};
   function draw(focus=true){
     releaseFilm();orbitScene?.destroy();orbitScene=null;
     giftScene?.destroy();giftScene=null;
@@ -413,13 +432,13 @@
     }
     document.body.dataset.scene=scene;
     document.body.dataset.reading=readingPromise&&page===8?'yes':'no';
-    document.body.classList.toggle('answered',Boolean(answer)&&page===9);
+    document.body.classList.toggle('answered',Boolean(answer)&&page===10);
     $('chapters').innerHTML='<span>'+times[page]+'</span>'+icon('next');
     $('chapters').setAttribute('aria-label',times[page]+' · Daftar halaman');
     const el=document.createElement('section');
-    el.className='page '+scene+(answer&&page===9?' answered':'');
+    el.className='page '+scene+(answer&&page===10?' answered':'');
     el.innerHTML=renderers[scene]();
-    if(page===9&&c.question.length>25)el.querySelector('h1').classList.add('extended');
+    if(page===10&&c.question.length>25)el.querySelector('h1').classList.add('extended');
     stage.replaceChildren(el);
     document.title=page===0?words.salutation+' '+(words.dear||c.recipient):labels[page]+' · '+c.year;
     updatePlayback();
@@ -485,7 +504,7 @@
     readingAgain = again;
     if(!again && !fromPromise) answer = '';
     if(index===0) {
-      memory=0; viewed.clear(); bloomed=false;letterWritten=false;window.giftRoom.reset();
+      memory=0; viewed.clear(); bloomed=false;letterWritten=false;wishesOpened=false;window.giftRoom.reset();
     }
     if(index===7)bloomed=true;
     if(index === 8) { bloomed = true; readingPromise=again;ringShown=again; }
@@ -632,7 +651,7 @@
     'read-promise':()=>{readingPromise=true;draw();},
     'show-box':()=>{readingPromise=false;draw();},
     yes:()=>{answer='yes';draw();},time:()=>{answer='time';draw();},
-    revisit:()=>move(8,{again:true}), return:()=>move(9,{fromPromise:true})
+    revisit:()=>move(8,{again:true}), return:()=>move(10,{fromPromise:true})
   };
   stage.addEventListener('click',e=>{
     if(transition){finishOpen();return;}
@@ -668,7 +687,7 @@
   $('chapters').onclick = ()=>{
     menu.innerHTML = `<div class="menu-head"><h2 id="contents-title">Malam ini</h2>${button('close','','cross','plain','Tutup')}</div>
         <nav>${labels.map((label,i)=>`<button type="button" data-page="${i}" aria-current="${page===i?'page':'false'}">
-          <span>${times[i]}</span>${txt([labels[0],words.greeting,words.playlist,words.memories,c.sky.title,c.apology.title,words.bouquet,c.gifts.title,c.promise.title,c.question][i])}${page===i ? icon('heart'):icon('next')}</button>`).join('')}</nav>`;
+          <span>${times[i]}</span>${txt([labels[0],words.greeting,words.playlist,words.memories,c.sky.title,c.apology.title,words.bouquet,c.gifts.title,c.promise.title,c.wishes.title,c.question][i])}${page===i ? icon('heart'):icon('next')}</button>`).join('')}</nav>`;
     menu.showModal();syncFilm();
   };
   menu.onclick = e=>{

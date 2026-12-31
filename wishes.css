@@ -1,0 +1,72 @@
+/* Our Wishes for 2027: one long letter on a cream sheet, between the promise and the question. */
+body[data-scene=wishes]{color:var(--claret);background:var(--gingham),radial-gradient(ellipse at 52% 24%,#ffe4ea,#ef9db9 130%);background-attachment:fixed}
+.page.wishes{align-items:center;padding-inline:max(20px,var(--edge));padding-bottom:calc(var(--bar) + 34px)}
+.page.wishes:before{content:"";position:absolute;inset:0 0 auto;height:28px;background:var(--lace) repeat-x;pointer-events:none;filter:drop-shadow(0 1px 1px #ba59752b)}
+.wish-head{position:relative;z-index:1;width:100%;max-width:640px;padding-top:14px;text-align:center}
+.wish-head h1{color:var(--berry);font-size:clamp(35px,10vw,60px);line-height:1.15;letter-spacing:-.03em;text-shadow:0 0 18px #fff9}
+.wish-head p{max-width:31em;margin:12px auto 0;font:400 clamp(16px,4.2vw,19px)/1.55 var(--serif);text-wrap:balance}
+
+/* The sheet */
+.wish-sheet{position:relative;z-index:1;width:100%;max-width:700px;margin-top:52px}
+.wish-paper{position:relative;color:#562839;padding:78px clamp(24px,7.5%,58px) 104px;border:1px solid #f1d5bf;
+  background:radial-gradient(ellipse 60% 220px at 0 0,#e5ab7a2e,transparent),radial-gradient(ellipse 55% 260px at 100% 100%,#e5a07a33,transparent),radial-gradient(circle 90px at 92% 34%,#d99b6a14,transparent),var(--linen),linear-gradient(100deg,#fff1e2,#fffaf0 22%,#fff8ec 76%,#fdeadd);
+  box-shadow:0 0 0 7px #fff9f0,0 0 0 8px #e9a9ba,0 1px 3px 8px #7c565426,0 14px 34px 6px #702a4633,0 0 46px 14px #fff6}
+.wish-paper:before{content:"";position:absolute;inset:11px;border:1px dashed #d18793;border-radius:3px;pointer-events:none}
+.pearls{display:block;height:11px;background:radial-gradient(circle 1.6px at 4.4px 3.6px,#fff 60%,transparent),radial-gradient(circle 5.2px at 6px 5.5px,#fff6f2 25%,#f6d3d6 62%,#d99aa9 92%,transparent) 0 0/12px 11px repeat-x;background-size:12px 11px;background-repeat:round no-repeat}
+.wish-paper>.pearls{position:absolute;top:26px;left:24%;right:24%}
+.wish-hello{font:clamp(33px,9vw,44px)/1.2 var(--script);color:var(--berry);margin-bottom:20px}
+.wish-body p{font:400 clamp(16.5px,4.4vw,19px)/1.86 var(--serif);margin:0 0 1.25em;overflow-wrap:break-word}
+.wish-close{margin-top:34px;color:var(--berry)}
+.wish-close .pearls{width:96px;margin-bottom:22px}
+.wish-close p{font:clamp(25px,6.8vw,31px)/1.3 var(--script)}
+.wish-close .wish-sign{font-size:clamp(38px,10.6vw,52px);line-height:1.25;transform:rotate(-2.5deg);transform-origin:0 100%;width:fit-content}
+.wish-sheet .ribbon{width:112px;top:-37px;left:50%;transform:translateX(-50%) rotate(-3deg)}
+.wish-lily{position:absolute;z-index:2;pointer-events:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(1px 4px 4px #88375562)}
+.wish-lily canvas{display:block;width:100%}
+.wish-lily.one{width:96px;left:-24px;top:-40px;transform:rotate(-24deg)}
+.wish-lily.two{width:112px;right:-18px;bottom:-34px;transform:rotate(18deg)}
+.wish-lily.three{width:66px;right:62px;bottom:-34px;transform:rotate(-30deg)}
+
+/* Unfolding: the sheet opens downwards behind a curled edge. */
+.wish-roll{display:none}
+.unfolding .wish-paper{animation:wish-open 2.5s .35s cubic-bezier(.45,.05,.35,1) both}
+.unfolding .wish-roll{display:block;position:absolute;z-index:2;left:-7px;right:-7px;top:0;height:46px;border-radius:23px/16px;pointer-events:none;
+  background:linear-gradient(#e2b59f 0,#fff6e9 24%,#fffdf6 44%,#f3d4c0 78%,#c98f86);box-shadow:0 14px 20px #702a4640;animation:wish-roll 2.5s .35s cubic-bezier(.45,.05,.35,1) both}
+.unfolding .wish-hello{animation:appear .9s 1.1s both}
+.unfolding .wish-lily,.unfolding .ribbon{animation:appear .8s both}
+.unfolding .wish-lily.two,.unfolding .wish-lily.three{animation-delay:2.4s}
+@keyframes wish-open{from{clip-path:inset(-60px -60px calc(100% - 96px))}99%{clip-path:inset(-60px -60px calc(100% - 110svh))}to{clip-path:inset(-60px -60px -60px)}}
+@keyframes wish-roll{from{transform:translateY(74px)}88%{opacity:1}99%{transform:translateY(calc(110svh - 22px)) scaleY(.5)}to{transform:translateY(calc(110svh - 22px)) scaleY(.5);opacity:0;visibility:hidden}}
+
+/* The two cats under the letter */
+.wish-cats{position:relative;z-index:1;width:min(68vw,300px);margin-top:70px;isolation:isolate}
+.wish-cats:after{content:"";position:absolute;z-index:-1;left:50%;top:65%;width:130vw;height:20px;transform:translateX(-50%) rotate(-1.2deg);background:#773955;border-top:2px solid #ffb1c6;box-shadow:0 3px 0 #a54f6d}
+.wish-made{position:relative;z-index:1;margin-top:10px;font:clamp(23px,6.2vw,28px)/1.3 var(--script);color:var(--berry);transform:rotate(-2deg)}
+
+/* Hearts, pearls and sparkles drift behind the sheet, never over the words. */
+.wish-air{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.wish-air i{position:absolute;bottom:-30px;left:var(--x);width:var(--s);height:var(--s);opacity:0;animation:wish-float var(--t) var(--d) linear infinite}
+.wish-air .h{background:var(--satin);-webkit-mask:var(--heart-shape) no-repeat center/contain;mask:var(--heart-shape) no-repeat center/contain}
+.wish-air .p{border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 12%,#fff0ee 42%,#e9b3bf 86%);box-shadow:0 0 9px #fffc}
+.wish-air .s{background:#fffdf4;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+@keyframes wish-float{8%{opacity:.8}50%{transform:translate(14px,-54svh) rotate(16deg)}85%{opacity:.65}to{transform:translate(-8px,-108svh) rotate(-12deg);opacity:0}}
+
+/* The usual bar, with the heart button pointing onwards as well */
+.actions.wish-next .primary{padding:0;display:flex;align-items:center;gap:10px}
+.wish-next .primary .heart-step{display:grid;place-items:center}
+.wish-next .primary .heart-step .icon{width:20px;height:20px}
+body[data-scene=wishes] .wish-next .primary:after{width:calc(100% - 56px)}
+
+@media(min-width:850px){
+  .wish-head{padding-top:26px}
+  .wish-sheet{margin-top:64px}
+  .wish-lily.one{width:124px;left:-66px;top:-68px}
+  .wish-lily.two{width:168px;right:-62px;bottom:-52px}
+  .wish-lily.three{width:98px;right:76px;bottom:-50px}
+  .wish-sheet .ribbon{width:138px;top:-46px}
+}
+@media(prefers-reduced-motion:reduce){
+  .wishes *{animation:none!important}
+  .wish-roll{display:none!important}
+  .wish-air i{bottom:auto;top:var(--y);opacity:.5}
+}
