@@ -301,52 +301,6 @@ function software(canvas,cloud){
   },destroy(){}};
 }
 const prints=new Map();
-// Photo mode uses the same points, veins and six petal surfaces as the
-// bouquet on the roof. They illuminate the supplied picture, never replace it.
-window.bouquetLights=function(canvas,reduced){
-  const ctx=canvas.getContext('2d'),mesh=geometry(1,true);
-  const anchors=[[447,767,164],[820,802,148],[595,644,121],[899,670,136],[468,537,99],[807,515,98]];
-  canvas.width=1284;canvas.height=1689;
-  let raf=0,start=0,last=-100;
-  const light=(x,y,r,alpha)=>{
-    const gradient=ctx.createRadialGradient(x,y,1,x,y,r);
-    gradient.addColorStop(0,'rgba(255,228,141,'+alpha+')');
-    gradient.addColorStop(1,'transparent');
-    ctx.fillStyle=gradient;ctx.fillRect(x-r,y-r,2*r,2*r);
-  };
-  function frame(now){
-    if(now-last<36){raf=requestAnimationFrame(frame);return}
-    last=now;const t=reduced?2:(now-start)/1000;
-    ctx.clearRect(0,0,1284,1689);
-    for(const [i,[x,y,r]] of anchors.entries()){
-      const u=clamp((t-i*.12)/1.05),k=1-(1-u)**3;
-      light(x,y,r*.86,k*(.27+.09*sin(t*2+i)));
-      ctx.fillStyle='#fff5d2';
-      for(let j=0;j<mesh.length;j+=9*21){
-        const phase=mesh[j+7],h=sin(phase*24+t*2.8);
-        ctx.globalAlpha=k*(.24+h*.23)*(1-.72*clamp(t-1.5));
-        const size=1.8+phase*2;
-        ctx.fillRect(x+r*k*mesh[j]*1.47,y-r*k*mesh[j+1]*1.45,size,size);
-      }
-      ctx.globalAlpha=1;
-    }
-    if(reduced)return;
-    for(let i=0;i<13;i++){
-      const age=(t*.18+i*.377)%1;
-      const x=74+(i*457)%1140+sin(i+age*7)*46;
-      ctx.save();ctx.translate(x,195+age*1450);ctx.rotate(age*6+i);
-      ctx.scale(70,70*cos(age*5));ctx.globalAlpha=.8*sin(Math.PI*age)*clamp(t);
-      const offset=(i%6)*52*54*9;
-      for(let j=offset;j<offset+52*54*9;j+=9*7){
-        ctx.fillStyle=mesh[j+4]>.56?'#fffbec':'#ff99b6';
-        ctx.fillRect(mesh[j],mesh[j+1],.047,.047);
-      }
-      ctx.restore();
-    }
-    raf=requestAnimationFrame(frame);
-  }
-  return {bloom(){cancelAnimationFrame(raf);start=performance.now();last=-100;frame(start)},destroy(){cancelAnimationFrame(raf)}};
-};
 window.paintLily=function(canvas,index=0){
   canvas.width=canvas.height=320;
   if(!prints.has(index)){

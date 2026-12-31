@@ -10,7 +10,7 @@
   let page = 0, memory = 0, song = 0, bloomed = false, transition = false;
   let answer = '', readingAgain = false;
   let ringShown = false, readingPromise = false;
-  let portrait=-1, apologyOpen=false, orbitScene, giftScene;
+  let portrait=-1, apologyOpen=false, orbitScene, giftScene, roofScene;
   const viewed = new Set();
   const icons = {
     headset:'<path d="M3 15v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2ZM21 13h-4v8h2a2 2 0 0 0 2-2Z"/>',
@@ -358,15 +358,25 @@
     return `<button type="button" class="cat ${pose}" data-action="pet" aria-label="Elus anak kucing yang ${state[pose]}">${window.inkKitten(pose)}</button>`;
   }
   function decision(){
-    const pose=answer||'choice';
+    if(!answer) return `<div class="roof-stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="roof-prompt" aria-live="polite"></div>
+      <div class="roof-targets"></div>
+      <div class="roof-name" hidden>${txt(c.recipient)}</div>
+      <div class="roof-question">
+        ${heading(c.question)}
+        <div class="options" hidden>${button('yes',txt(words.yes),'','reply')}${button('time',txt(words.time),'','reply')}</div>
+      </div>
+      <div class="roof-controls">
+        ${button('back','','back','roof-back','Kembali')}
+        <button type="button" class="roof-skip">Ke pertanyaan ${icon('next')}</button>
+      </div>
+    </div>`;
     const friends=pair(answer==='yes'?'close':'sit');
-    const actions=answer?`<div class="actions ending-actions">${button('revisit','Baca lagi janjiku')}${button('reset','Dari awal','','reset')}</div>`:
-      `<div class="options">${button('yes',txt(words.yes),'','reply')}${button('time',txt(words.time),'','reply')}</div>
-      <div class="actions">${button('back','','back','back','Kembali')}</div>`;
-    return `<div class="morning-copy">${heading(answer?c[answer].title:c.question)}
-      ${answer?'<div class="ending-message">'+txt(c[answer].text)+'</div>':''}</div>
-      <div class="morning-rail"><div class="turn">${answer?'':'<span class="solo">'+pair('solo')+'</span>'}${cat(pose)}</div>
-      ${answer?'<div class="both">'+friends+'</div>':''}</div>${actions}`;
+    return `<div class="morning-copy">${heading(c[answer].title)}
+      <div class="ending-message">${txt(c[answer].text)}</div></div>
+      <div class="morning-rail"><div class="turn">${cat(answer)}</div><div class="both">${friends}</div></div>
+      <div class="actions ending-actions">${button('revisit','Baca lagi janjiku')}${button('reset','Dari awal','','reset')}</div>`;
   }
   function launchMemory(){
     if(reduce.matches)return;
@@ -395,6 +405,7 @@
   function draw(focus=true){
     releaseFilm();orbitScene?.destroy();orbitScene=null;
     giftScene?.destroy();giftScene=null;
+    roofScene?.destroy();roofScene=null;
     cancelIntro?.();cancelIntro=null;
     clearTimeout(skipTimer);transition=false;$('chapters').disabled=false;stage.classList.remove('opening');
     document.querySelectorAll('.fire-trail').forEach(n=>n.remove());
@@ -448,6 +459,7 @@
     if(scene==='gifts')giftScene=window.giftRoom.mount(el,{c,txt,icon,reduced:reduce.matches,
       onNext:()=>move(page+1),announce:text=>$('announcement').textContent=text});
     if(page===8&&!readingPromise)installLid(el);
+    if(page===9&&!answer)roofScene=window.mountRooftop(el,c.rooftop,reduce.matches);
   }
   function installLid(el){
     const box=el.querySelector('.jewel-box');
@@ -641,6 +653,7 @@
   reduce.addEventListener('change',()=>draw(false));
   loadSong();
   if(location.hash==='#gifts')move(scenes.indexOf('gifts'));
+  else if(location.hash==='#cats')move(scenes.indexOf('choice'));
   else {
     draw(false);
     begin();
