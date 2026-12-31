@@ -67,7 +67,7 @@
       ${heading(note.title)}
       ${type==='newYear'?keepsakes():''}
       <div class="body-copy">${txt(note.text).replace(/(\p{L}+)-\1\b/gu,'$1‑$1')}</div>
-      <div class="signature">${txt(words.signoff)} ${txt(c.sender)}</div>
+      <div class="signature">${note.closing?txt(note.closing):txt(words.signoff)+' '+txt(c.sender)}</div>
       </article>
       ${readingAgain?'<div class="actions">'+button('return','Kembali')+'</div>':
         nav(({newYear:txt(words.playlist),apology:'Bunga buat kamu',promise:'Harapan kita'})[type])}`;

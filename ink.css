@@ -20,4 +20,6 @@
 /* A tall sheet would lean off the screen, so long letters hang straight. */
 :is(.page.newYear,.page.promise) .paper.long{transform:none;animation:none}
 /* The letter has the wide page to itself. */
-@media(min-width:850px){.page.newYear{grid-template-columns:minmax(0,635px);justify-content:center}}
+@media(min-width:850px){.page.newYear,[data-reading=yes] .page.promise:has(.long){grid-template-columns:minmax(0,635px);justify-content:center}}
+/* The typed promise sits on the ruled lines. */
+.page.promise .paper.long{background-position:0 0,0 0,0 0,0 9px,0 0}
