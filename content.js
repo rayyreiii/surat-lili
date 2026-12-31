@@ -66,7 +66,9 @@ window.letter = {
     { title: "Miaw <3", photo: "photos/snow.webp", art: 2, frame: [50, 77, 100],
       caption: "Di bawah lampu, di tengah salju, berdiri sebelahan sama kamu. Aku suka banget foto ini, sayang." },
     { title: "Di atas kota", photo: "photos/fireworks.webp", video: "photos/fireworks.mp4", art: 0, landscape: true,
-      caption: "Kembang apinya keren, tapi bagian favoritku justru pas langitnya udah tenang dan kita masih duduk sebelahan." }
+      caption: "Kembang apinya keren, tapi bagian favoritku justru pas langitnya udah tenang dan kita masih duduk sebelahan." },
+    { title: "Love bomb", photo: "photos/love-bomb.webp", art: 1, frame: [50, 56, 100],
+      caption: "Satu love bomb dari aku, tepat kena kamu. 내 사랑 ♡" }
   ],
   apology: {
     title: "I’m sorry, sayang",
