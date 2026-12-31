@@ -1,4 +1,4 @@
-/* Progress lights, bag tags, the gift list and the unwrapping shortcut. Loads after gifts.css. */
+/* Progress lights, bag tags, and the gift list. Loads after gifts.css. */
 .gifts .parcel-meter{display:flex;flex-direction:column;align-items:center;gap:0;width:min(88vw,400px);min-height:44px;margin:4px auto 0;padding:0;background:none;border:0;color:#782448;cursor:pointer}
 .gifts .parcel-meter:focus-visible{outline:2px dashed var(--berry);outline-offset:2px;border-radius:12px}
 .gifts .parcel-meter small{display:inline-flex;align-items:center;gap:3px;font:14px var(--serif);text-shadow:0 0 5px #ffe3ea,0 0 3px #ffe3ea}
@@ -16,7 +16,6 @@
 .bag-tag{position:absolute;z-index:3;left:50%;bottom:9%;padding:3px 10px 4px;border-radius:20px;border:1px solid #d79791;background:#fff7ec;color:#82264b;font:14px/1.3 var(--serif);white-space:nowrap;box-shadow:1px 2px 4px #7b1f4340;transform:translateX(-50%) rotate(-3deg);transition:opacity .25s}
 .pink.face .bag-tag{left:50%;bottom:46%}
 .gift-room:not([data-view=bags]) .bag-tag{opacity:0}
-.unpack-skip{min-height:44px;padding:0 14px;margin-top:-20px;font-size:15px;color:var(--berry);text-decoration:underline;text-underline-offset:4px}
 .gift-list{width:min(430px,94vw);max-height:88svh;padding:16px 22px 22px;border:0;border-radius:18px;overflow:auto;overscroll-behavior:contain;background:var(--linen),#fff5e6;color:var(--claret);box-shadow:0 12px 40px #61223c4d}
 .gift-list::backdrop{background:#57263780}
 .gift-list h2{font:400 27px/1.2 var(--serif);color:var(--berry)}
