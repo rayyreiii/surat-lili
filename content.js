@@ -126,7 +126,7 @@ window.letter = {
     closing: "With all my love,",
     signature: "Your boy. ♡",
     made: "Made with love ♡",
-    next: "Will U Forgive Me?"
+    next: "one question"
   },
   /* ---------------- Last page: "Will You Forgive Me?" ----------------
    * Every word on the last page is here.
