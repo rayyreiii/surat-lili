@@ -7,8 +7,7 @@ window.letter = {
   words: {
     greeting: "Happy New Year", salutation: "For you,", dear: "sayang", signoff: "With love,",
     open: "Buka surat", playlist: "Songs for You ♡",
-    memories: "Favorite memories", bouquet: "Lilies for you",
-    yes: "Yes", time: "I think I need more time 🙁"
+    memories: "Favorite memories", bouquet: "Lilies for you"
   },
   coverNote: "Ada surat kecil buat kamu di awal tahun ini.",
   newYear: {
@@ -129,13 +128,57 @@ window.letter = {
     made: "Made with love ♡",
     next: "Will U Forgive Me?"
   },
-  question: "Will u forgive me?",
-  yes: {
-    title: "Makasih, sayang",
-    text: "Makasih ya, udah maafin aku. Aku janji, aku ga bakal gini lagi. Aku bakal buktiin itu pelan-pelan, tiap hari."
-  },
-  time: {
-    title: "Take your time, buby",
-    text: "Gapapa, ya. Makasih udah mau baca. Ambil waktu sebanyak yang kamu butuhin. Aku bakal kasih kamu ruang."
+  /* ---------------- Last page: "Will You Forgive Me?" ----------------
+   * Every word on the last page is here.
+   *
+   * formUrl is where her answer is sent. To get one: sign in at formspree.io,
+   * make a new form, and paste its address between the quotes, for example
+   * "https://formspree.io/f/abcdwxyz". Turn CAPTCHA off in that form's settings.
+   * While it is empty nothing is sent, and the page says so. */
+  forgive: {
+    formUrl: "https://formspree.io/f/xnpvroov",
+    emailSubject: "A little message from Aurel ♡",
+    emptyMessage: "(no message)",
+
+    letter: [
+      "after everything i've said, there's just one little thing i want to ask you...",
+      "i know i can't turn back time or undo the things that happened, but i hope there's still a little room for me to make things better.",
+      "i don't expect you to forget everything overnight. i just hope you know how much you mean to me, and how much i still want to make things right.",
+      "so, there's something i've been wanting to ask you..."
+    ],
+    next: "one last question... ♡",
+
+    question: "Will You Forgive Me?",
+    subtitle: "whatever your answer is, i want you to know that your feelings matter to me.",
+    yes: {
+      button: "Yes, I forgive you ♡",
+      message: "thank you, sayang... you don't know how much this means to me. i won't take this chance for granted. i'll keep learning, growing, and showing you through my actions how much you mean to me. ♡"
+    },
+    time: {
+      button: "I still need some time...",
+      message: "that's okay, sayang. you don't have to rush yourself. i understand that healing takes time, and i don't want you to feel pressured to give me an answer before you're ready. thank you for being honest with me. ♡"
+    },
+
+    reply: {
+      title: "A little message for me?",
+      description: "If there's anything you want to tell me, anything you've been keeping inside, or anything you want me to understand, you can write it here. I'll read every word.",
+      placeholder: "write anything you want me to know, sayang...",
+      note: "when you press send, your answer and your message go privately to me.",
+      send: "send your little message ♡",
+      sending: "sending it to me...",
+      retry: "try sending it again ♡",
+      success: "your message has reached me. thank you for sharing your heart with me. ♡",
+      errors: {
+        setup: "this little mailbox isn't open yet, so your message hasn't been sent. your words are still here.",
+        offline: "it didn't get through, maybe the connection is lost. your words are still here, please try again.",
+        slow: "this is taking too long, so i can't be sure it reached me. your words are still here, please try again.",
+        busy: "the mailbox is a bit busy, so it hasn't been sent. please wait a moment and try again.",
+        failed: "sorry, sayang, it hasn't been sent. your words are still here, please try again."
+      }
+    },
+
+    back: "Kembali",
+    revisit: "Baca lagi janjiku",
+    restart: "Dari awal"
   }
 };

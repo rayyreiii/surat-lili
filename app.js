@@ -10,7 +10,7 @@
   let page = 0, memory = 0, song = 0, bloomed = false, transition = false;
   let answer = '', readingAgain = false;
   let ringShown = false, readingPromise = false;
-  let portrait=-1, apologyOpen=false, orbitScene, giftScene, inkScene, letterWritten=false, wishesOpened=false;
+  let portrait=-1, apologyOpen=false, orbitScene, giftScene, forgiveScene, inkScene, letterWritten=false, wishesOpened=false;
   const viewed = new Set();
   const icons = {
     headset:'<path d="M3 15v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2ZM21 13h-4v8h2a2 2 0 0 0 2-2Z"/>',
@@ -72,12 +72,15 @@
       ${readingAgain?'<div class="actions">'+button('return','Kembali')+'</div>':
         nav(({newYear:txt(words.playlist),apology:'Bunga buat kamu',promise:'Harapan kita'})[type])}`;
   }
+  function floating(){
+    // [kind, left %, size, seconds, delay, resting height %]
+    const air=[['h',4,15,15,0,12],['p',93,9,18,2,18],['s',12,13,13,5,30],['h',88,12,17,7,42],['p',2,7,14,9,55],['s',96,12,16,4,63],['p',22,8,19,11,8],['h',70,13,16,13,10],['s',50,10,18,8,5],['p',80,7,15,14,74],['h',1,11,18,12,80],['s',35,11,15,1,88]];
+    return `<div class="wish-air" aria-hidden="true">${air.map(([k,x,s,t,d,y])=>`<i class="${k}" style="--x:${x}%;--s:${s}px;--t:${t}s;--d:-${d}s;--y:${y}%"></i>`).join('')}</div>`;
+  }
   function wishes(){
     const note=c.wishes,first=!wishesOpened;
     wishesOpened=true;
-    // [kind, left %, size, seconds, delay, resting height %]
-    const air=[['h',4,15,15,0,12],['p',93,9,18,2,18],['s',12,13,13,5,30],['h',88,12,17,7,42],['p',2,7,14,9,55],['s',96,12,16,4,63],['p',22,8,19,11,8],['h',70,13,16,13,10],['s',50,10,18,8,5],['p',80,7,15,14,74],['h',1,11,18,12,80],['s',35,11,15,1,88]];
-    return `<div class="wish-air" aria-hidden="true">${air.map(([k,x,s,t,d,y])=>`<i class="${k}" style="--x:${x}%;--s:${s}px;--t:${t}s;--d:-${d}s;--y:${y}%"></i>`).join('')}</div>
+    return `${floating()}
       <div class="wish-head">${heading(note.title)}<p>${txt(note.intro)}</p></div>
       <div class="wish-sheet${first&&!reduce.matches?' unfolding':''}">
         <article class="wish-paper"><span class="pearls" aria-hidden="true"></span>
@@ -382,15 +385,7 @@
     return `<button type="button" class="cat ${pose}" data-action="pet" aria-label="Elus anak kucing yang ${state[pose]}">${window.inkKitten(pose)}</button>`;
   }
   function decision(){
-    const pose=answer||'choice';
-    const friends=pair(answer==='yes'?'close':'sit');
-    const actions=answer?`<div class="actions ending-actions">${button('revisit','Baca lagi janjiku')}${button('reset','Dari awal','','reset')}</div>`:
-      `<div class="options">${button('yes',txt(words.yes),'','reply')}${button('time',txt(words.time),'','reply')}</div>
-      <div class="actions">${button('back','','back','back','Kembali')}</div>`;
-    return `<div class="morning-copy">${heading(answer?c[answer].title:c.question)}
-      ${answer?'<div class="ending-message">'+txt(c[answer].text)+'</div>':''}</div>
-      <div class="morning-rail"><div class="turn">${answer?'':'<span class="solo">'+pair('solo')+'</span>'}${cat(pose)}</div>
-      ${answer?'<div class="both">'+friends+'</div>':''}</div>${actions}`;
+    return window.forgiveRoom.render({f:c.forgive,txt,button,nav,cat,air:floating,answer});
   }
   function launchMemory(){
     if(reduce.matches)return;
@@ -419,6 +414,7 @@
   function draw(focus=true){
     releaseFilm();orbitScene?.destroy();orbitScene=null;
     giftScene?.destroy();giftScene=null;
+    forgiveScene?.destroy();forgiveScene=null;
     inkScene?.destroy();inkScene=null;
     cancelIntro?.();cancelIntro=null;
     clearTimeout(skipTimer);transition=false;$('chapters').disabled=false;stage.classList.remove('opening');
@@ -438,7 +434,6 @@
     const el=document.createElement('section');
     el.className='page '+scene+(answer&&page===10?' answered':'');
     el.innerHTML=renderers[scene]();
-    if(page===10&&c.question.length>25)el.querySelector('h1').classList.add('extended');
     stage.replaceChildren(el);
     document.title=page===0?words.salutation+' '+(words.dear||c.recipient):labels[page]+' · '+c.year;
     updatePlayback();
@@ -473,6 +468,8 @@
     }
     if(scene==='gifts')giftScene=window.giftRoom.mount(el,{c,txt,icon,reduced:reduce.matches,
       onNext:()=>move(page+1),announce:text=>$('announcement').textContent=text});
+    if(scene==='choice')forgiveScene=window.forgiveRoom.mount(el,{f:c.forgive,txt,answer,reduced:reduce.matches,
+      redraw:draw,onAnswer:id=>{answer=id;draw();},announce:text=>$('announcement').textContent=text});
     if(page===8&&!readingPromise){installLid(el);window.ringDepth?.(el.querySelector('.jewel-box'));}
   }
   function installLid(el){
@@ -510,6 +507,7 @@
     if(index === 8) { bloomed = true; readingPromise=again;ringShown=again; }
     if(index===4)portrait=-1;
     if(index===5)apologyOpen=false;
+    if(index===10&&!fromPromise)window.forgiveRoom.begin();
     page = index;
     draw();
   }
@@ -643,14 +641,14 @@
     'see-portraits':()=>choosePortrait(0),
     'portrait-next':()=>choosePortrait(portrait+1),
     'portrait-prev':()=>choosePortrait((portrait+c.portraits.length-1)%c.portraits.length),
-    next:()=>move(page+1), back:()=>page===7&&giftScene?.back()?undefined:page===4&&portrait>=0?choosePortrait(-1):page===5&&apologyOpen?(apologyOpen=false,draw()):page===3&&memory>0?showMemory(memory-1):move(page-1), reset:()=>move(0),
+    next:()=>move(page+1), back:()=>page===7&&giftScene?.back()?undefined:page===4&&portrait>=0?choosePortrait(-1):page===5&&apologyOpen?(apologyOpen=false,draw()):page===3&&memory>0?showMemory(memory-1):page===10&&answer?(answer='',draw()):page===10&&forgiveScene?.back()?undefined:move(page-1), reset:()=>move(0),
     'prev-memory':()=>showMemory(memory-1), 'next-memory':()=>showMemory(memory+1),
     'next-song':()=>changeSong(song+1),'prev-song':()=>changeSong(song-1),
     music:toggleMusic,bloom,pet,watch,unbox,'inspect-ring':inspectRing,'inline-play':toggleFilm,
     'gift-step':()=>giftScene?.advance(),
     'read-promise':()=>{readingPromise=true;draw();},
     'show-box':()=>{readingPromise=false;draw();},
-    yes:()=>{answer='yes';draw();},time:()=>{answer='time';draw();},
+    ask:()=>forgiveScene?.ask(),yes:()=>forgiveScene?.choose('yes'),time:()=>forgiveScene?.choose('time'),
     revisit:()=>move(8,{again:true}), return:()=>move(10,{fromPromise:true})
   };
   stage.addEventListener('click',e=>{
@@ -687,7 +685,7 @@
   $('chapters').onclick = ()=>{
     menu.innerHTML = `<div class="menu-head"><h2 id="contents-title">Malam ini</h2>${button('close','','cross','plain','Tutup')}</div>
         <nav>${labels.map((label,i)=>`<button type="button" data-page="${i}" aria-current="${page===i?'page':'false'}">
-          <span>${times[i]}</span>${txt([labels[0],words.greeting,words.playlist,words.memories,c.sky.title,c.apology.title,words.bouquet,c.gifts.title,c.promise.title,c.wishes.title,c.question][i])}${page===i ? icon('heart'):icon('next')}</button>`).join('')}</nav>`;
+          <span>${times[i]}</span>${txt([labels[0],words.greeting,words.playlist,words.memories,c.sky.title,c.apology.title,words.bouquet,c.gifts.title,c.promise.title,c.wishes.title,c.forgive.question][i])}${page===i ? icon('heart'):icon('next')}</button>`).join('')}</nav>`;
     menu.showModal();syncFilm();
   };
   menu.onclick = e=>{
