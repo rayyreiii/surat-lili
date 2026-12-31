@@ -17,3 +17,7 @@
 .ink-bar button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 13px;font:16px var(--serif)}
 .ink-bar button+button{border-left:1px dashed #d9919f}
 .ink-bar .icon{width:15px;height:15px}
+/* A tall sheet would lean off the screen, so long letters hang straight. */
+:is(.page.newYear,.page.promise) .paper.long{transform:none;animation:none}
+/* The letter has the wide page to itself. */
+@media(min-width:850px){.page.newYear{grid-template-columns:minmax(0,635px);justify-content:center}}

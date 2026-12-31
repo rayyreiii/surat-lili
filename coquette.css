@@ -36,9 +36,6 @@ body:not([data-scene=cover]) .nav-button{color:inherit}
 .taped:focus-visible,.taped:hover{transform:rotate(-1deg) scale(1.055);z-index:2}
 .taped canvas{width:100%}
 .year-pair .ribbon{width:23%;bottom:-12%;left:38%;transform:rotate(-9deg)}
-.wish{color:var(--berry)}
-.wish summary{font-size:26px}
-.sparkler{filter:drop-shadow(0 0 6px #c13466);background:linear-gradient(#af3f56,#f1899b)}
 .playlist{background:radial-gradient(ellipse at 55% 80%,#ad496b,transparent 65%),linear-gradient(#38152d,#652341);color:#fff4e6}
 .playlist .queue button{border-color:#fbc0d2a1}
 .playlist .queue .icon{fill:#ffb3d4;color:#ffaacc}

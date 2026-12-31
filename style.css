@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,c
 .actions{position:fixed;bottom:0;left:0;right:0;min-height:var(--bar);padding:0 var(--edge) env(safe-area-inset-bottom);display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--light);border-top:1.5px solid #f4efe9c7;background:#141114;z-index:6}
 .actions button,.skip,.text-action,.flip-button,.plain{min-width:44px;min-height:44px}
 .actions .back{margin-left:-10px}
-.primary,.text-action,.wish summary{position:relative;font:400 clamp(22px,6.6vw,29px)/1.25 var(--script);text-decoration:none}
+.primary,.text-action{position:relative;font:400 clamp(22px,6.6vw,29px)/1.25 var(--script);text-decoration:none}
 .actions .primary{margin-left:auto;padding:8px 0}
 .primary:after,.queue [aria-pressed=true] span:after{content:'';position:absolute;bottom:3px;left:-2%;width:104%;height:5px;background:#ff8eaf;clip-path:polygon(0 60%,23% 23%,83% 20%,100% 53%,72% 58%,18% 100%,0 84%);transform-origin:0 50%;animation:brush .55s .15s both}
 @keyframes brush{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -134,13 +134,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,c
 .newYear .paper{animation:unfold-note .7s ease-out both,distant 1.55s .8s 3}
 @keyframes unfold-note{from{transform:translateY(14vh) rotate(4deg);opacity:0}}
 @keyframes distant{0%,43%,100%{background-color:var(--paper)}12%{background-color:#ffe1e3}}
-.wish,.ring-note{align-self:flex-start;padding:6px 0;margin:2px 0 14px;scroll-margin-bottom:calc(var(--bar) + 24px)}
-.wish summary{display:flex;list-style:none;align-items:center;min-height:54px;gap:14px}
-.wish summary::-webkit-details-marker{display:none}
-.wish p{max-width:35ch;line-height:1.65;font-size:18px;margin:12px 0 10px}
-.sparkler{display:block;position:relative;width:2px;height:44px;background:linear-gradient(#ffe3b1 40%,#a89486 40%);transform:rotate(33deg);margin-inline:16px}
-.sparkler:before{content:'';position:absolute;left:-14px;top:-14px;width:30px;height:30px;background:repeating-conic-gradient(#ffdc94 0deg 6deg,transparent 6deg 31deg);border-radius:50%}
-.wish[open] .sparkler:before{background-color:#fffac9;box-shadow:0 0 32px #fd8746;transform:scale(.4)}
+.ring-note{align-self:flex-start;padding:6px 0;margin:2px 0 14px;scroll-margin-bottom:calc(var(--bar) + 24px)}
 .ring-note{gap:12px}
 /* Two cats, one cord. */
 .playlist{justify-content:space-evenly}
@@ -227,7 +221,7 @@ dialog::backdrop{background:#09070ad9}
   .newYear,[data-reading=yes] .promise,.playlist,.bouquet,.page.choice{display:grid;grid-template-columns:1fr 1fr;column-gap:6vw;align-items:center}
   .newYear,[data-reading=yes] .promise{grid-template-columns:1.42fr 1fr}
   :is(.newYear,.promise) .paper{margin:20px 0 24px}
-  .wish,.ring-note{align-self:center;justify-self:start}
+  .ring-note{align-self:center;justify-self:start}
   .apology .paper{margin-left:12vw}
   .duet{width:100%;max-width:600px;align-self:center}
   .duet:after{left:0;width:140vw;transform:translate(-18%,-2%) rotate(-1.2deg)}

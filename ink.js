@@ -4,8 +4,8 @@
 window.writeLetter=(paper,{icon,onDone})=>{
 const blocks=[...paper.querySelectorAll('h1,.body-copy,.signature')];
 const originals=blocks.map(b=>b.innerHTML);
-const perLetter=46,perSpace=34;
-let raf,last=0,clock=0,paused=false,ended=false,following=true,width=innerWidth,steps=[],lines=[];
+const perLetter=46,perSpace=34,longest=150000;
+let raf,last=0,clock=0,pace=1,paused=false,ended=false,following=true,width=innerWidth,steps=[],lines=[];
 
 const hand=document.createElement('div');
 hand.className='ink-hand';hand.setAttribute('aria-hidden','true');
@@ -57,6 +57,8 @@ function plan(){
     }
     from={x:x+w,y};
   }
+  // A long letter is written faster, so it never takes more than two and a half minutes.
+  pace=Math.max(1,t/longest);
 }
 function place(x,y){hand.firstElementChild.style.transform=`translate(${x}px,${y}px)`;}
 let done=0;
@@ -86,7 +88,7 @@ const letGo=()=>{following=false;};
 const scrollKeys=e=>{if(/^(Arrow|Page|Home|End)/.test(e.key))letGo();};
 function tick(now){
   if(ended)return;
-  if(!paused){clock+=Math.min(60,now-last);show();if(done>=steps.length)return finish();}
+  if(!paused){clock+=Math.min(60,now-last)*pace;show();if(done>=steps.length)return finish();}
   last=now;raf=requestAnimationFrame(tick);
 }
 function resized(){if(innerWidth!==width)finish();}

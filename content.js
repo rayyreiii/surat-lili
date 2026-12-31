@@ -2,20 +2,19 @@
 // {name} and {from} will use recipient and sender, respectively.
 window.letter = {
   recipient: "Aurel",
-  sender: "aku",
+  sender: "ray",
   year: "2027",
   words: {
-    greeting: "Happy New Year", salutation: "For you,", signoff: "With love,",
-    open: "Buka surat", wish: "Satu harapanku", playlist: "Our playlist",
+    greeting: "Happy New Year", salutation: "For you,", dear: "sayang", signoff: "With love,",
+    open: "Buka surat", playlist: "Our playlist",
     memories: "Favorite memories", bouquet: "Lilies for you",
     yes: "Yes", time: "I think I need more time 🙁"
   },
   coverNote: "Ada surat kecil buat kamu di awal tahun ini.",
   newYear: {
-    title: "Happy New Year, {name}",
-    text: "Hai, {name}.\n\nDari semua hal yang aku tunggu di tahun baru ini, salah satunya sederhana banget. Aku pengin denger kamu bilang, “Eh, aku mau cerita.”\n\nI’m all ears, buby. Ceritain yang seru, yang bikin capek, sampai hal kecil yang bikin kamu ketawa sendiri."
+    title: "HAPPYYY NEW YEAR, SAYANGGG 💗",
+    text: "another year begins, and before anything else, i just want to say how grateful i am to have you in my life. sometimes aku masih suka mikir, dari sekian banyak orang di dunia ini, kok bisa ya orang secantik kamu milih aku :)), how lucky am i to have met someone like youuu. and honestly, getting to know you has been one of the sweetest things in my life.\n\nsebelumnyaa makasihh karena udah hadir di hidup aku dan membawa banyak hal kecil yang ternyata berarti banget buat aku. makasih untuk semua cerita random kamu, candaan kamu, tingkah gemes kamu,semua yang kamu ceritainn. i love knowing all those little things about youuu.\n\nthank you for being my favorite person. makasih karna cuma kehadiran kamu aja bisa buat hari hari aku terasa spesial setiap harinya.. thank you for all the little moments we've shared. makasih udah selalu luangin waktu buat aku, udah mau dengerin cerita aku, sayang sama aku , selalu ada buat akuu , dan yang paling penting udah sabar sama aku 🥹\n\naku juga mau bilang kalau aku suka banget liat kamu menjadi diri kamu sendiri. aku suka pas kamu excited cerita tentang sesuatu yang kamu suka, pas kamu tunjukin sisi manja dan gemes kamu, pas kamu lagi cerita random , dan kamu menjadi aurel dengan segala keunikan kamu. PLEASE NEVER LOSE THAT PART OF YOUUU!! aku harap kamu engga pernah merasa harus menjadi orang lain untuk bisa disukai atau dihargai. i love you just the way you are.\n\nand of course, i still want to know more about youuu!! masih banyak hal yang ingin aku denger , masih banyak kesukaan kamu yang ingin aku tauu , masih banyak cerita yang ingin kamu bagi, dan masih banyak little moments yang ingin aku alami bersama kamu. i hope we get to create more beautiful memories, laugh over silly things, share our random thoughts, and celebrate even the smallest achievements together.\n\naku ga tauu semua hal apa yang akan kita temui di tahun ini, tapi aku berharap akan ada banyak hal baik yang menunggu kita. aku ingin kita terus belajar memahami satu sama lain, saling menghargai, dan menikmati setiap momen yang kita punya. pelan pelan aja yaa sayang, one day at a time.\n\nonce again, HAPPY NEW YEAR, MY FAVORITE GIRLLLL!! thank you for existing, thank you for being youu , and thank you for being someone who means so much to me. i hope you never forget how precious you are and how much happiness you deserve.\n\ni love youuu so much, sayangkuuu!! my princess, my baby, my favorite girl. here's to another year of beautiful memories and hopefully many more stories together. Aamiin :33 💗"
   },
-  wish: "Semoga tahun ini lembut sama kamu. Semoga kita punya banyak waktu buat hal-hal kecil seperti itu.",
   playlistNote: "Kalau kamu mau, putar satu sambil baca suratku.",
   playlistUrl: "",
   tracks: [

@@ -47,7 +47,7 @@
   function cover(){
     return `<div class="salute">
       <p class="year">${txt(words.greeting)} <span>${txt(c.year)}</span></p>
-      <h1>${txt(words.salutation)}<strong style="--length:${Math.max(6,c.recipient.length)}">${txt(c.recipient)}</strong></h1>
+      <h1>${txt(words.salutation)}<strong style="--length:${Math.max(6,(words.dear||c.recipient).length)}">${txt(words.dear||c.recipient)}</strong></h1>
       <p class="intro">${txt(c.coverNote)}</p>
     </div>
     <div class="rooftop"><div class="friends">${pair('sit')}
@@ -63,13 +63,12 @@
   }
   function letter(type){
     const note=c[type];
-    const wish=type==='newYear'?`<details class="wish"><summary><i class="sparkler"></i>${txt(words.wish)}</summary><p>${txt(c.wish)}</p></details>`:'';
     return `<article class="paper ${note.text.length>900?'long':''}">
       ${heading(note.title)}
       ${type==='newYear'?keepsakes():''}
       <div class="body-copy">${txt(note.text).replace(/(\p{L}+)-\1\b/gu,'$1‑$1')}</div>
       <div class="signature">${txt(words.signoff)} ${txt(c.sender)}</div>
-      </article>${wish}
+      </article>
       ${readingAgain?'<div class="actions">'+button('return','Kembali')+'</div>':
         nav(({newYear:txt(words.playlist),apology:'Bunga buat kamu',promise:'Satu pertanyaan'})[type])}`;
   }
@@ -416,7 +415,7 @@
     el.innerHTML=renderers[scene]();
     if(page===9&&c.question.length>25)el.querySelector('h1').classList.add('extended');
     stage.replaceChildren(el);
-    document.title=page===0?words.salutation+' '+c.recipient:labels[page]+' · '+c.year;
+    document.title=page===0?words.salutation+' '+(words.dear||c.recipient):labels[page]+' · '+c.year;
     updatePlayback();
     if(focus){
       window.scrollTo(0,0);stage.focus({preventScroll:true});
@@ -428,8 +427,6 @@
       if(paper?.offsetHeight>1280)paper.classList.add('long');
     }
     if(page===1){
-      const details=el.querySelector('.wish');
-      details.ontoggle=()=>{if(details.open){const r=details.getBoundingClientRect();light.launch(r.left+16,r.top+12,true,true);details.scrollIntoView({block:'nearest',behavior:reduce.matches?'instant':'smooth'});}};
       light.trail(el);
       if(!letterWritten&&!reduce.matches)inkScene=window.writeLetter?.(el.querySelector('.paper'),{icon,onDone(){letterWritten=true;}});
     }
