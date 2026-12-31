@@ -79,7 +79,6 @@
       <span>${txt(track.title)}</span><small>${txt(track.artist)}</small>${icon('play')}</button>`).join('')}</div>${link}</div>
     <div class="duet">${pair('listen')}<input id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posisi lagu">
     <p><span id="elapsed">0:00</span> <span id="duration">0:00</span></p></div>
-    <figure class="song-video"><figcaption></figcaption></figure>
     ${nav('Kenangan kita')}`;
   }
   function fireworks(active,sky=false){
@@ -197,6 +196,7 @@
   // Keep the same decoder and playhead when the viewer opens the larger player.
   const movie=$('movie'), clip=$('clip');
   let resumePlaylist=false, activeFilm=null;
+  let music, songVideo, musicStarted=false, musicPeek=false;
   $('close-movie').innerHTML=icon('cross');
   function updateFilmButton(){
     if(!activeFilm)return;
@@ -264,9 +264,9 @@
   }
   function watch() {
     if (!activeFilm || movie.open) return;
-    const audible=!activeFilm.item.silent;
-    resumePlaylist=audible&&!audio.paused;
-    if(audible)audio.pause();
+    // The song goes on, so the film stays quiet until its own sound is switched on.
+    const audible=!activeFilm.item.silent&&!musicOn();
+    resumePlaylist=false;
     $('movie-error').hidden=!clip.error;
     $('movie-title').innerHTML=txt(activeFilm.item.title);
     $('movie-error').before(clip);
@@ -275,6 +275,11 @@
     if(clip.ended)clip.currentTime=0;
     syncFilm();
   }
+  clip.addEventListener('volumechange',()=>{
+    if(!movie.open)return;
+    if(!clip.muted&&musicOn()){resumePlaylist=true;audio.pause();}
+    else if(clip.muted&&resumePlaylist){resumePlaylist=false;play();}
+  });
   function stopMovie() {
     if (movie.open || !activeFilm || clip.parentElement!==movie) return;
     clip.muted=true;clip.controls=false;clip.loop=true;
@@ -400,7 +405,6 @@
     clearTimeout(skipTimer);transition=false;$('chapters').disabled=false;stage.classList.remove('opening');
     document.querySelectorAll('.fire-trail').forEach(n=>n.remove());
     flowerScene?.destroy();flowerScene=null;
-    audio.unmount();
     const scene=scenes[page];
     if(page===3)viewed.add(memory);
     if(page===1||page===3){
@@ -419,7 +423,8 @@
     stage.replaceChildren(el);
     document.title=page===0?words.salutation+' '+(words.dear||c.recipient):labels[page]+' · '+c.year;
     updatePlayback();
-    if(page===2)audio.mount(el.querySelector('.song-video'));
+    openMusic(false);
+    if(page===2){audio.mount(songVideo);el.classList.toggle('with-video',musicStarted);}
     if(focus){
       window.scrollTo(0,0);stage.focus({preventScroll:true});
       $('announcement').textContent=el.querySelector('h1').textContent;
@@ -496,7 +501,12 @@
     $('sound').innerHTML=icon('headset');
     $('sound').setAttribute('aria-pressed',playing);
     $('sound').setAttribute('aria-label',playing?'Jeda musik':'Putar musik');
-    stage.querySelectorAll('[data-track]').forEach((btn,i)=>{
+    document.body.classList.toggle('has-song',musicStarted);
+    music.querySelector('.music-name').textContent=c.tracks[song].title;
+    const toggle=music.querySelector('[data-music=toggle]');
+    toggle.innerHTML=icon(active?'pause':'play');toggle.setAttribute('aria-label',active?'Jeda musik':'Putar musik');
+    document.querySelectorAll('[data-track]').forEach(btn=>{
+      const i=Number(btn.dataset.track);
       btn.querySelector('svg').outerHTML=icon(i===song&&active?'pause':'play');
       btn.setAttribute('aria-pressed',i===song);
       btn.classList.toggle('now',i===song&&playing);btn.classList.toggle('soon',i===song&&active&&!playing);
@@ -515,29 +525,60 @@
     $('elapsed').textContent = clock(audio.currentTime);
   }
   function loadSong(){audio.load(c.tracks[song]);}
+  // The music lives outside the pages. Moving the video inside the document would reload it,
+  // so it stays where it is and only the styles change: a photo on the song page, a tiny one elsewhere.
+  function buildMusic(){
+    const box=document.createElement('section');
+    box.id='music';box.setAttribute('aria-label','Musik');
+    box.innerHTML=`<div class="music-pill">
+        <button type="button" data-music="open" aria-expanded="false" aria-controls="music-sheet"><span class="sr-only">Pilih lagu. </span><span class="music-name"></span></button>
+        <button type="button" data-music="toggle"></button></div>
+      <div id="music-sheet" hidden>${c.tracks.map((track,i)=>`<button type="button" data-track="${i}"><span>${txt(track.title)}</span><small>${txt(track.artist)}</small>${icon('play')}</button>`).join('')}</div>
+      <figure class="song-video"><figcaption></figcaption></figure>`;
+    document.body.append(box);
+    box.addEventListener('click',e=>{
+      const btn=e.target.closest('button');
+      if(!btn)return;
+      if(btn.dataset.track!==undefined)return pickSong(Number(btn.dataset.track));
+      if(btn.dataset.music==='toggle')return toggleMusic();
+      musicPeek=false;openMusic($('music-sheet').hidden);
+    });
+    return box;
+  }
+  function openMusic(open){
+    $('music-sheet').hidden=!open;music.classList.toggle('open',open);
+    music.querySelector('[data-music=open]').setAttribute('aria-expanded',open);
+    if(!open)musicPeek=false;
+  }
+  const musicOn=()=>!audio.paused||audio.waiting;
   function play(){
-    // The video has to stay on its own page, so the headset leads back to the songs.
-    if(page!==2)move(2);
+    musicStarted=true;
+    audio.mount(songVideo);
     stage.querySelector('.playlist')?.classList.add('with-video');
     songHint('');audio.play();
   }
-  function songHint(text){const line=stage.querySelector('.song-video figcaption');if(line)line.textContent=text;}
-  const toggleMusic = () => audio.paused&&!audio.waiting ? play() : audio.pause();
+  function songHint(text){songVideo.querySelector('figcaption').textContent=text;}
+  const toggleMusic = () => musicOn() ? audio.pause() : play();
   function changeSong(i) {
     const n = c.tracks.length;
     song = (i+n)%n;
     loadSong();
     play();
   }
+  const pickSong = i => song===i ? toggleMusic() : changeSong(i);
   $('sound').onclick = toggleMusic;
-  audio.addEventListener('ended',()=>changeSong(song+1));
   for (const event of ['play','pause','error']) audio.addEventListener(event, updatePlayback);
   audio.addEventListener('timeupdate',updateTime);
-  audio.addEventListener('play',()=>{if(!audio.paused)songHint('');});
+  audio.addEventListener('play',()=>{if(!audio.paused){songHint('');if(musicPeek)openMusic(false);}});
   // During an advert the video has to be in view, so it can be skipped there.
   for (const [event,text] of [['blocked','Ketuk videonya untuk mulai ♡'],['slow','Sebentar ya, lagunya nyusul ♡']]) audio.addEventListener(event,()=>{
     songHint(text);
-    stage.querySelector('.song-video')?.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});
+    if(page===2)songVideo.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});
+    else if($('music-sheet').hidden){openMusic(true);musicPeek=true;}
+  });
+  document.addEventListener('pointerdown',e=>{if(!music.contains(e.target))openMusic(false);});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!$('music-sheet').hidden){openMusic(false);music.querySelector('[data-music=open]').focus();}
   });
   audio.addEventListener('error',()=>{
     $('announcement').textContent='Lagunya belum bisa diputar.';
@@ -599,7 +640,7 @@
     if (!el || transition) return;
     const {action,track,memory:pick}=el.dataset;
     if(el.dataset.print!==undefined)return displayPhoto(c.prints[+el.dataset.print]);
-    if (track !== undefined) return song===Number(track) ? toggleMusic() : changeSong(Number(track));
+    if (track !== undefined) return pickSong(Number(track));
     if (pick !== undefined) return showMemory(Number(pick));
     commands[action]?.();
   });
@@ -638,6 +679,7 @@
 
   $('skyline').innerHTML=Array.from({length:6},(_,i)=>'<i style="--h:'+([44,67,32,49,76,42][i])+'%"></i>').join('');
   reduce.addEventListener('change',()=>draw(false));
+  music=buildMusic();songVideo=music.querySelector('.song-video');
   loadSong();
   if(location.hash==='#gifts')move(scenes.indexOf('gifts'));
   else {

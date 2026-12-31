@@ -167,10 +167,42 @@ body[data-scene=choice]{background:linear-gradient(#ffc1d7,#ffe1df 58%,#ffb9aa)}
 .queue .soon .icon{animation:song-wait 1s ease-in-out infinite alternate}
 @keyframes song-glow{50%{text-shadow:0 0 16px #ff9dbf9c}}
 @keyframes song-wait{to{opacity:.35}}
-.song-video{position:absolute;left:0;right:0;bottom:calc(var(--bar) + 30px);width:min(calc(100% - 48px),340px);margin:auto;padding:9px 9px 34px;background:#fff8ee;box-shadow:0 1px 1px #0003,0 9px 24px #26081a80;transform:rotate(-1.2deg);visibility:hidden}
-.song-video iframe{display:block;width:100%;height:200px;border:0;background:#2b1021}
+body{position:relative}
+.song-video{margin:0;background:#fff8ee;visibility:hidden;z-index:1}
+.song-video iframe{display:block;width:322px;height:200px;border:0;background:#2b1021}
 .song-video figcaption{position:absolute;left:9px;right:9px;bottom:3px;height:30px;text-align:center;font:22px/30px var(--script);color:#8c3455}
+.has-song .song-video{visibility:visible}
+/* On the song page: a photo under the cats. */
+[data-scene=playlist] .song-video,.open .song-video{width:min(calc(100% - 48px),340px);box-sizing:border-box;padding:9px 9px 34px;box-shadow:0 1px 1px #0003,0 9px 24px #26081a80;transform:rotate(-1.2deg)}
+[data-scene=playlist] .song-video iframe,.open .song-video iframe{width:100%}
+[data-scene=playlist] .song-video{position:absolute;left:0;right:0;bottom:calc(var(--bar) + 30px);margin:auto}
+[data-scene=playlist].has-song .song-video{animation:appear .5s both}
+/* Without a lasting animation the page has no layer of its own, so its button bar stays above the photo. */
+.page.playlist{animation-fill-mode:backwards}
 .with-video{min-height:calc(100svh + 290px);padding-bottom:calc(var(--bar) + 308px)}
-.with-video .song-video{visibility:visible;animation:appear .5s both}
-@media(min-width:850px){.song-video{left:auto;right:calc(var(--edge) + 90px)}.duet:after{transform:translate(-3vw,-2%) rotate(-1.2deg)}}
-@media(prefers-reduced-motion:reduce){.queue .now span,.queue .soon .icon,.with-video .song-video{animation:none}}
+/* On every other page: a small ribbon label in place of the headset. */
+#music{--mt:calc(env(safe-area-inset-top) + 13px);--mr:max(14px,calc(var(--edge) - 10px));--mw:min(236px,calc(100vw - 122px))}
+.music-pill{display:none;position:fixed;z-index:7;top:var(--mt);right:var(--mr);width:var(--mw);height:44px;box-sizing:border-box;align-items:center;border-radius:24px;background:#fff6ecf5;border:1px solid #d9919f;box-shadow:0 3px 14px #702a4633;color:#8c3455}
+.has-song:not([data-scene=playlist]) .music-pill{display:flex}
+.has-song:not([data-scene=playlist]) #sound{visibility:hidden}
+.music-pill button{height:42px;color:inherit}
+.music-pill [data-music=open]{flex:1;min-width:0;padding:0 2px 0 65px;display:block;text-align:left}
+.music-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:20px/42px var(--script)}
+.music-pill [data-music=toggle]{width:42px;flex:none;display:grid;place-items:center}
+.music-pill .icon{width:18px;height:18px;fill:#dc5984;color:#dc5984}
+.has-song:not([data-scene=playlist]) #music:not(.open) .song-video{position:fixed;z-index:8;pointer-events:none;top:calc(var(--mt) + 7px);right:calc(var(--mr) + var(--mw) - 60px);width:46px;height:28px;padding:0;border:1.5px solid #fff;box-shadow:0 1px 4px #702a4666;overflow:hidden;transform:rotate(-3deg)}
+#music:not(.open) .song-video figcaption{visibility:hidden}
+[data-scene=playlist] #music .song-video figcaption{visibility:inherit}
+.has-song:not([data-scene=playlist]) #music:not(.open) iframe{transform:scale(.143);transform-origin:0 0}
+#music-sheet:not([hidden]){position:fixed;z-index:7;top:calc(var(--mt) + 54px);right:var(--mr);width:min(calc(100vw - 28px),364px);box-sizing:border-box;padding:268px 20px 12px;border-radius:18px;background:radial-gradient(ellipse at 55% 90%,#a04263,transparent 70%),linear-gradient(#38152d,#652341);border:1px solid #fbc0d280;box-shadow:0 12px 34px #26081a80;color:#fff4e6;animation:appear .25s both}
+#music-sheet button{width:100%;min-height:46px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;text-align:left;color:inherit}
+#music-sheet span{font:clamp(21px,6.3vw,25px)/1.3 var(--script);white-space:nowrap}
+#music-sheet small{font-size:13px;opacity:.83;white-space:nowrap}
+#music-sheet .icon{width:18px;fill:#ffb3d4;color:#ffaacc}
+#music-sheet .now span{color:#ffb9d2}
+#music-sheet .now small:after{content:" ♡";color:#ff9dbf}
+#music-sheet .soon .icon{animation:song-wait 1s ease-in-out infinite alternate}
+.open .song-video{position:fixed;z-index:8;top:calc(var(--mt) + 68px);right:calc(var(--mr) + 12px);width:min(calc(100vw - 52px),340px)}
+@media(min-width:850px){[data-scene=playlist] .song-video{left:auto;right:calc(var(--edge) + 90px)}.duet:after{transform:translate(-3vw,-2%) rotate(-1.2deg)}}
+@media(max-height:500px) and (orientation:landscape){#music-sheet:not([hidden]){width:min(calc(100vw - 28px),620px);min-height:262px;padding:16px 16px 16px 372px}.open .song-video{top:calc(var(--mt) + 60px);right:calc(var(--mr) + min(calc(100vw - 28px),620px) - 354px)}}
+@media(prefers-reduced-motion:reduce){.queue .now span,.queue .soon .icon,[data-scene=playlist].has-song .song-video,#music-sheet,#music-sheet .soon .icon{animation:none!important}}
