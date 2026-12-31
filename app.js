@@ -323,14 +323,14 @@
     modal.setAttribute('aria-label','Cincin hati merah muda');
     const jewel=stage.querySelector('.jewel').cloneNode(true);
     for(const part of [...jewel.children])if(!part.matches('defs,.ring-rise'))part.remove();
-    jewel.setAttribute('viewBox','60 53 360 286');
+    jewel.setAttribute('viewBox','75 65 330 262');
     jewel.querySelector('#rb-heart').id='detail-heart';
     jewel.querySelector('#rb-cut').id='detail-cut';
     for(const use of jewel.querySelectorAll('use'))use.setAttribute('href','#detail-heart');
-    jewel.querySelector('[clip-path]').setAttribute('clip-path','url(#detail-cut)');
-    modal.innerHTML=button('close','Kembali','cross','text-action');
-    modal.prepend(jewel);document.body.append(modal);
-    modal.onclose=()=>modal.remove();modal.onclick=()=>modal.close();modal.showModal();
+    for(const part of jewel.querySelectorAll('[clip-path="url(#rb-cut)"]'))part.setAttribute('clip-path','url(#detail-cut)');
+    modal.innerHTML='<p>Geser untuk melihat kilaunya.</p>'+button('close','Kembali','cross','text-action');
+    modal.prepend(jewel);document.body.append(modal);window.ringDepth?.(modal,{turn:true});
+    modal.onclose=()=>modal.remove();modal.onclick=e=>{if(modal.dataset.moved&&!e.target.closest('button')){delete modal.dataset.moved;return;}modal.close();};modal.showModal();
   }
   function unbox(){
     const panel=stage.querySelector('.ring-scene'), box=panel.querySelector('.jewel-box');
@@ -449,7 +449,7 @@
     }
     if(scene==='gifts')giftScene=window.giftRoom.mount(el,{c,txt,icon,reduced:reduce.matches,
       onNext:()=>move(page+1),announce:text=>$('announcement').textContent=text});
-    if(page===8&&!readingPromise)installLid(el);
+    if(page===8&&!readingPromise){installLid(el);window.ringDepth?.(el.querySelector('.jewel-box'));}
   }
   function installLid(el){
     const box=el.querySelector('.jewel-box');

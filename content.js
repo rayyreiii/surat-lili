@@ -26,8 +26,8 @@ window.letter = {
   // Framing is [horizontal position %, vertical position %, zoom %].
   showCaptions: false,
   prints: [
-    {title:"Matchy matchy", photo:"photos/matching.webp", frame:[41,100,166],art:1,caption:""},
-    {title:"Miaw <3", photo:"photos/snow.webp", frame:[50,77,100],art:2,caption:""}
+    {title:"Aurel", photo:"photos/aurel-newyear-1.webp", frame:[50,24,100],art:1,caption:""},
+    {title:"Aurel", photo:"photos/aurel-newyear-2.webp", frame:[50,13,100],art:2,caption:""}
   ],
   sky: {
     title:"I love u in every universe", text:"Kalau kita ketemu lagi di server lain, aku tetep nyari kamu duluan.",
@@ -83,8 +83,8 @@ window.letter = {
       { id: "wony", name: "Wony Top", note: "Yang ini pink. Aku langsung kepikiran kamu." },
       { id: "pin-bunny-white", name: "Flower Knows Hair Pin · White Bunny", note: "Little pretty things for my pretty princess." },
       { id: "pin-bunny-pink", name: "Flower Knows Hair Pin · Pink Bunny", note: "Dua kelinci, nempel terus. Kayak kita." },
-      { id: "pin-snow-lilac", name: "Flower Knows Hair Pin · Snowflake Lilac", note: "Inget foto kita di salju? Yang ini bisa kamu pakai." },
-      { id: "pin-snow-pink", name: "Flower Knows Hair Pin · Snowflake Pink", note: "Kembarannya. Biar kiri kanan kebagian." },
+      { id: "pin-ribbon", name: "Pink Satin Ribbon Hair Clip · Heart Locket", note: "Pita pink kecil, buat rambut princessku." },
+      { id: "pin-snow-pink", name: "Flower Knows Hair Pin · Snowflake Pink", note: "Inget foto kita di salju? Yang ini bisa kamu pakai." },
       { id: "puff-1", name: "Flower Knows Heart Powder Puff", note: "Lembut banget. Tapi masih kalah gemes sama kamu." },
       { id: "puff-2", name: "Flower Knows Heart Powder Puff", note: "Satu lagi, buat di tas kamu." },
       { id: "palette", name: "Flower Knows Strawberry Cupid Eyeshadow Palette", note: "Because you deserve to feel as pretty as you make my world feel." },
@@ -93,10 +93,21 @@ window.letter = {
       { id: "blush", name: "Flower Knows Strawberry Rococo Embossed Blush · Angel Chanson", note: "Buat pipi kamu. Semoga sering merah karena aku juga." },
       { id: "comb", name: "Flower Knows 10th Anniversary Accessories Comb · Strawberry", note: "Sisir stroberi buat princessku." },
       { id: "brush", name: "Flower Knows Snow Ballet Blush Brush · Rose Pink Crystal", note: "Gagangnya kayak kristal, secantik yang bakal pakai." },
-      { id: "lens-1", name: "MilkCreek Kitty Pink Soft Contact Lenses", note: "Mata kamu udah cantik. Ini cuma tambahan pink sedikit." },
-      { id: "lens-2", name: "MilkCreek Kitty Pink Soft Contact Lenses", note: "Yang kedua, biar kamu punya cadangan." },
+      { id: "lens", name: "MilkCreek Kitty Pink · Softlens & Lens Care", note: "Mata kamu udah cantik. Ini cuma tambahan pink sedikit." },
       { id: "nails", name: "Red Blooming Flowers Press-On Nails", note: "Sepuluh jari, bunganya mekar semua." },
       { id: "hairfix", name: "Savjana Rani Hair Fix · Brown", note: "Buat rambut kecil yang suka bandel." }
+    ],
+    // Sealed boxes on the table. Only the packaging is shown and they are never counted as opened gifts.
+    boxes: [
+      { id: "capy-flower", name: "CRYBABY Crying Again · Vinyl Face Plush Blind Box", note: "Yang ini masih rahasia, ya." },
+      { id: "capy-lion", name: "CRYBABY Crying Round n Round · Plush Pendant Blind Box", note: "Isinya nanti kamu buka sendiri." },
+      { id: "capy-piggy", name: "CRYBABY Crying Round n Round · Storage Bag Blind Box", note: "Jangan diintip dulu, buby." },
+      { id: "capy-ocean", name: "CRYBABY Cry Me an Ocean · Blind Box", note: "Tebak dulu, kamu dapet yang mana?" },
+      { id: "capy-card", name: "CRYBABY Crying Again · Plush Card Holder Blind Box", note: "Satu lagi yang masih tersegel." }
+    ],
+    finale: [
+      "hehe, ini semua hadiahnya udah aku kirim depan rumah kamuuu yaa ♡",
+      "semoga kamu suka sama hadiahnyaa."
     ]
   },
   promise: {

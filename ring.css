@@ -45,3 +45,15 @@
   .ring-hint{grid-area:2/1}
   .ring-scene:after{width:140vw;left:-22vw;bottom:calc(50% - min(25svh,18vw))}
 }
+
+/* Layered ring: each layer slides by its own depth, the whole setting leans a little. */
+.jewel .ly{transform:translate(calc(var(--tx,0)*var(--z)*.95px),calc(var(--ty,0)*var(--z)*.7px))}
+.open-box .band-glint{stroke-dashoffset:calc(var(--tx,0)*-110px - 90px)}
+.table-light{transform:translate(calc(var(--tx,0)*-9px),calc(var(--ty,0)*-6px))}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle-gem 2.8s calc(var(--i)*.47s) ease-in-out infinite}
+@keyframes twinkle-gem{0%,100%{transform:scale(.45) rotate(-8deg);opacity:.25}50%{transform:scale(1) rotate(8deg);opacity:1}}
+.ring-view{touch-action:none;cursor:grab;overflow:hidden}
+.ring-view:active{cursor:grabbing}
+.ring-view .jewel{transform:perspective(900px) rotateY(calc(var(--tx,0)*15deg)) rotateX(calc(var(--ty,0)*-13deg))}
+.ring-view .jewel .ly{transform:translate(calc(var(--tx,0)*var(--z)*1.7px),calc(var(--ty,0)*var(--z)*1.3px))}
+.ring-view p{font-size:15px;margin:4px 0 2px}

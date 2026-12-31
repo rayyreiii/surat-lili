@@ -28,7 +28,19 @@ async function check() {
       done: window.letter.gifts.done.replaceAll('{name}', () => window.letter.recipient)
         .replaceAll('{from}', () => window.letter.sender)
     }));
-    assert.equal(new Set(state.ids).size, 18);
+    assert.equal(new Set(state.ids).size, 17);
+    // Five sealed boxes: packaging only, never counted.
+    assert.equal(await page.locator('[data-parcel]').count(), 5);
+    for (const id of await page.evaluate(() => window.giftRoom.boxes)) {
+      await tap('[data-parcel="'+id+'"]');
+      const box = page.locator('dialog.gift-view[open]');
+      await box.waitFor();
+      assert.equal(await box.locator('.carton3d > i').count(), 3);
+      assert.equal(await box.locator('.primary').innerText(), 'Kembali ke meja');
+      await box.locator('.primary').tap();
+      await box.waitFor({state:'detached'});
+    }
+    assert.equal(await page.locator('[data-gift].seen').count(), 0);
     assert.deepEqual(state.ids.sort(), state.items.sort());
     const seen = new Set();
     async function inspect(id) {
@@ -55,7 +67,11 @@ async function check() {
           assert.equal(await nail.getAttribute('aria-pressed'), 'true');
           await nail.tap();
         }
-      } else if (id.startsWith('lens-')) {
+      } else if (id === 'lens') {
+        await tap('.duo-tabs [data-look=a]');
+        await page.waitForSelector('.look-a .lens-real');
+        await tap('.duo-tabs [data-look=b]');
+        await page.waitForSelector('.look-b .care');
         for (const cap of await viewer.locator('.well button').all()) {
           await cap.tap();
           assert.equal(await cap.getAttribute('aria-pressed'), 'true');
@@ -71,6 +87,8 @@ async function check() {
           await spot.tap();
           await tap('.gv-zoom');
         }
+      } else if (id === 'liora') {
+        await page.waitForSelector('.blouse.live');
       }
       await page.mouse.move(145,380);
       await page.mouse.down();
@@ -99,9 +117,14 @@ async function check() {
     for (let i=0; i<5; i++) await tap('[data-action=gift-step]');
     await page.waitForSelector('.tray-open');
     const ids = await page.locator('.cell[data-gift]').evaluateAll(els => els.map(el => el.dataset.gift));
-    assert.equal(ids.length, 16);
+    assert.equal(ids.length, 15);
     for (const id of ids) await inspect(id);
-    assert.equal(seen.size, 18);
+    assert.equal(seen.size, 17);
+    const finale = page.locator('dialog.gift-finale[open]');
+    await finale.waitFor();
+    assert.deepEqual(await finale.locator('p').allTextContents(), await page.evaluate(() => window.letter.gifts.finale));
+    await finale.locator('.finale-close').tap();
+    await finale.waitFor({state:'detached'});
     assert.equal(await page.locator('.gift-hint').textContent(), state.done);
     await tap('[data-action=gift-step]');
     await page.waitForSelector('.page.promise');
@@ -110,7 +133,7 @@ async function check() {
     await page.waitForSelector('.gift-room');
     assert.equal(await page.locator('[data-gift].seen').count(), 0);
     assert.deepEqual(errors, []);
-    console.log(engine, 'passed all 18 gifts, ending, promise and direct link');
+    console.log(engine, 'passed all 17 gifts, 5 sealed boxes, ending, promise and direct link');
   } finally {
     await browser.close();
   }

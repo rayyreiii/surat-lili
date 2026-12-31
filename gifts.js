@@ -1,4 +1,4 @@
-// Two bags, one pink box and eighteen presents. The products stay as photographed;
+// Two bags, one pink box, seventeen presents and five sealed boxes. The products stay as photographed;
 // names and messages live in content.js, quantities and layout live here.
 (() => {
 'use strict';
@@ -7,11 +7,11 @@ const pic=(name,cls='')=>`<img class="${cls}" src="${art[name]}" alt="" draggabl
 const pinned=(cell,spots,flat)=>({kind:'pin',cell,spots,flat});
 // Grid areas read row / column / end row / end column on a 12 by 24 tray.
 const things={
-  liora:{kind:'dress',art:'top-liora',size:[84,67.7]},
+  liora:{kind:'blouse',art:'top-liora',size:[104,107.2]},
   wony:{kind:'dress',art:'top-wony',size:[80,94.9]},
   palette:{kind:'palette',cell:'1/1/4/16',thumb:'palette-lid'},
   mirror:{kind:'mirror',cell:'1/16/5/25',thumb:'mirror-box',opened:'mirror-stand mirror-back'},
-  'pin-snow-lilac':pinned('4/1/5/9',[[15,60,'Kepingan salju kiri'],[33,35,'Kepingan salju atas'],[49,64,'Kepingan salju kanan'],[74,50,'Tulisan Flower Knows']],true),
+  'pin-ribbon':pinned('4/1/5/9',[[24,46,'Lipatan pita kiri'],[51,40,'Simpul satin'],[54,76,'Liontin hati'],[77,42,'Lipatan pita kanan']],true),
   'pin-snow-pink':pinned('4/9/5/16',[[15,51,'Kepingan salju kiri'],[33,28,'Kepingan salju atas'],[47,60,'Kepingan salju kanan'],[73,45,'Tulisan Flower Knows']],true),
   'pin-bunny-white':pinned('5/1/7/9',[[32,33,'Kelinci kiri'],[65,28,'Kelinci kanan'],[49,71,'Hati merah muda']]),
   'pin-bunny-pink':pinned('5/9/7/17',[[36,33,'Kelinci kiri'],[74,38,'Kelinci kanan'],[53,64,'Hati biru muda']]),
@@ -23,11 +23,19 @@ const things={
   nails:{kind:'nails',cell:'8/17/11/25',thumb:'nail-set'},
   'puff-1':{kind:'puff',cell:'11/1/13/6',thumb:'puff-box',opened:'puff'},
   'puff-2':{kind:'puff',cell:'11/6/13/11',thumb:'puff-box',opened:'puff'},
-  'lens-1':{kind:'lens',cell:'11/11/13/18',thumb:'lens-box'},
-  'lens-2':{kind:'lens',cell:'11/18/13/25',thumb:'lens-box'}
+  lens:{kind:'lens',cell:'11/11/13/25',thumb:'lens-box lens-case',opened:'lens-blister lens-case'}
 };
+// Packaging only: width, height and depth of each sealed box.
+const boxes={
+  'capy-flower':{kind:'parcel',art:'flower',size:[62,82.5,36]},
+  'capy-lion':{kind:'parcel',art:'lion',size:[58,84.7,33.6]},
+  'capy-piggy':{kind:'parcel',art:'piggy',size:[58,83.5,21.5]},
+  'capy-ocean':{kind:'parcel',art:'ocean',size:[66,80.5,45.5]},
+  'capy-card':{kind:'parcel',art:'card',size:[62,82.5,15.5]}
+};
+const carton=t=>`<div class="solid carton3d" style="--w:${t.size[0]};--h:${t.size[1]};--d:${t.size[2]}">${['front','side','top'].map(f=>`<i class="${f}">${pic(`box-${t.art}-${f}`)}</i>`).join('')}</div>`;
 const inBag=['liora','wony'], inBox=Object.keys(things).filter(id=>things[id].cell);
-const nails=[[14.62,10.19,12.62],[27.12,7.62,15],[41.31,7.62,16.19],[57,8,13.31],[71.62,6.62,17.62],[9.88,56.69,20.56],[30.5,58.12,14.44],[44.31,57.75,15],[60.19,58.19,14.06],[74.44,58.31,12.94]];
+const nails=[[8.1,7.33,23.91],[31.02,12.98,16.38],[47.18,12.98,18.71],[65.66,16.3,16.16],[82.71,20.62,11.18],[6.22,51.06,24.46],[30.46,54.04,16.38],[46.62,55.37,18.26],[64.67,57.36,15.61],[80.05,60.57,13.28]];
 const pans=[[26,31,41,38,'#dfbfb9'],[76.5,31,41,38,'#c79897'],[15.5,72,19,30,'#a89088'],[33.5,72,19,30,'#9c8875'],[50,71,12,40,'#a19186'],[68,72,19,30,'#7d665f'],[86.5,72,19,30,'#5b4f46']];
 const heart='M140 4C113 5 87 16 67 29C46 41 26 64 15 81C4 98 2 111 1 131C0 150 3 172 9 197C14 222 23 254 33 281C42 307 44 323 68 355C91 386 143 440 173 470C202 499 224 519 245 532C265 544 279 548 297 547C314 545 327 538 350 525C373 511 405 493 435 466C464 438 501 398 527 361C552 323 573 278 586 243C598 208 604 180 602 151C599 121 586 87 573 66C559 44 538 30 520 20C501 9 482 2 461 1C439 0 415 7 389 14C362 21 329 41 302 43C274 44 252 27 225 21C198 14 166 2 140 4Z';
 // What was already opened stays that way while the letter is being read.
@@ -92,22 +100,51 @@ const kinds={
   brush:{steps:['Keluarkan kuasnya'],hints:['Kuasnya masih di kantong satin.','Sapukan kuasnya ke kiri dan kanan. Ketuk gagangnya.'],
     html:()=>`<div class="whisk"><span class="handle">${pic('brush')}<b></b></span><span class="bristle">${pic('brush')}</span></div><div class="pouch"><i></i>${tie('',['#fff8ee','#f7dccf','#d8a69d'])}</div>`,
     bind(v){const w=v.host.querySelector('.whisk');let last=0;v.drag=(e,m)=>{if(!v.at)return;w.style.setProperty('--dx',Math.max(-90,Math.min(90,m.x))+'px');w.style.setProperty('--lean',Math.max(-22,Math.min(22,-m.vx*1.7))+'deg');if(Math.abs(m.vx)>3&&e.timeStamp-last>70){last=e.timeStamp;v.powder(v.host.querySelector('.bristle'),'#f5a8b8',3);}};v.release=()=>{w.style.setProperty('--dx','0px');w.style.setProperty('--lean','0deg');};v.tap=()=>{if(!v.at)return false;v.restart(w,'glint');return true;};}},
-  lens:{steps:['Buka kotaknya'],hints:['Dua softlens di dalam satu kotak.','Ketuk tutupnya untuk memutarnya.'],
-    html:()=>`<div class="blister"><i></i>${['white','pink'].map((c,i)=>`<div class="well"><b></b><button class="cap-${c}" aria-label="Putar tutup ${i?'merah muda':'putih'}" aria-pressed="false">${pic('lens-cap-'+c)}</button></div>`).join('')}</div><div class="carton lens-carton"><span class="flap"></span>${pic('lens-box')}</div>`,
-    bind(v){v.on('.well button',el=>{if(!v.at)return v.next();el.setAttribute('aria-pressed',el.classList.toggle('off'));});}},
+  lens:{steps:['Buka kotaknya'],hints:['Ada dua barang MilkCreek di sini.','Yang satu softlens-nya, yang satu buat merawatnya. Ketuk salah satu.'],
+    html:()=>`<div class="duo"><button class="lens-real" data-look="a" aria-label="Lihat softlens-nya">${pic('lens-blister')}</button><div class="care" data-look="b"><div class="blister"><i></i>${['white','pink'].map((c,i)=>`<div class="well"><b></b><button class="cap-${c}" aria-label="Putar tutup ${i?'merah muda':'putih'}" aria-pressed="false">${pic('lens-cap-'+c)}</button></div>`).join('')}</div></div><div class="duo-tabs"><button data-look="a" aria-pressed="false">Softlens</button><button data-look="b" aria-pressed="false">Perawatan lensa</button></div></div><div class="carton lens-carton"><span class="flap"></span>${pic('lens-box')}</div>`,
+    bind(v){
+      const look=k=>{v.look=v.look===k?null:k;for(const n of ['a','b']){v.host.classList.toggle('look-'+n,v.look===n);v.host.querySelector('.duo-tabs [data-look='+n+']').setAttribute('aria-pressed',v.look===n);}v.say({a:'Softlens Kitty Pink, masih tersegel di blisternya.',b:'Tempat perawatan lensanya. Ketuk tutupnya untuk memutarnya.'}[v.look]||kinds.lens.hints[1]);};
+      v.clear=()=>{if(v.look)look(v.look);};
+      v.on('.well button',el=>{if(!v.at)return v.next();if(v.look!=='b')return look('b');el.setAttribute('aria-pressed',el.classList.toggle('off'));});
+      v.on('.duo-tabs button',el=>look(el.dataset.look));
+      v.on('[data-look]',el=>{if(!v.at)return v.next();if(v.look!==el.dataset.look)look(el.dataset.look);});},
+    step(v,n){if(!n)v.clear?.();v.host.querySelectorAll('.duo button').forEach(b=>b.tabIndex=n?0:-1);}},
   nails:{steps:['Lepas plastiknya'],hints:['Satu set lengkap, sepuluh kuku.','Ketuk satu kuku untuk mengangkatnya.'],
     html:()=>`<div class="nail-card">${pic('nail-card','base')}${nails.map(([x,y,w],i)=>`<button class="nail" data-nail="${i}" style="left:${x}%;top:${y}%;width:${w}%" aria-label="${i<5?'Tangan kiri':'Tangan kanan'}, kuku ${i%5+1}" aria-pressed="false">${pic('nail-'+(i+1))}</button>`).join('')}<span class="sleeve"></span></div>`,
     bind(v){v.on('.nail',el=>{if(!v.at)return v.next();const card=el.parentElement,on=!el.classList.contains('up');card.querySelectorAll('.up').forEach(n=>{n.classList.remove('up');n.setAttribute('aria-pressed','false');});card.classList.toggle('holding',on);if(!on)return;el.style.setProperty('--tx',card.clientWidth/2-el.offsetLeft-el.offsetWidth/2+'px');el.style.setProperty('--ty',card.clientHeight/2-el.offsetTop-el.offsetHeight/2+'px');el.classList.add('up');el.setAttribute('aria-pressed','true');});}},
   hairfix:{wrapped:true,steps:['Buka tutupnya'],hints:['Savjana Rani, warna Brown.','Aplikatornya menempel di tutupnya.'],html:hairfix,bind(){}},
   dress:{steps:['Buka lipatannya'],hints:['Masih terlipat rapi.','Geser bajunya biar berayun.'],
     html:t=>{const [w,h]=t.size;return `<div class="wardrobe" style="--w:${w};--h:${h}"><svg class="hanger" viewBox="0 0 200 74" aria-hidden="true"><path d="M100 46V30Q100 23 107 21Q117 17 114 9Q109 0 98 4Q91 7 92 14" fill="none" stroke="#c79a5d" stroke-width="4" stroke-linecap="round"/><path d="M12 62Q56 42 100 44T188 62Q192 72 180 71Q140 58 100 58T20 71Q8 72 12 62Z" fill="#ffe9e4" stroke="#d99aa8"/></svg><div class="cloth">${['t','b'].map(r=>`<div class="half ${r}">${['l','m','r'].map(s=>`<span class="panel ${s}">${pic(t.art)}</span>`).join('')}</div>`).join('')}</div><span class="band">${tie('',['#ffe4ea','#f39bb4','#cf5f85'])}</span></div>`;},
-    bind(v){const w=v.host.querySelector('.wardrobe');let a=0,s=0,raf,held=false;const swing=()=>{s+=-a*.012-s*.035;a+=s;w.style.setProperty('--sway',a+'deg');if(!held&&(Math.abs(a)>.05||Math.abs(s)>.05))raf=requestAnimationFrame(swing);else if(!held)w.style.setProperty('--sway','0deg');};v.drag=(e,m)=>{if(!v.at)return;held=true;cancelAnimationFrame(raf);a=Math.max(-24,Math.min(24,-m.x*.16));s=0;w.style.setProperty('--sway',a+'deg');};v.release=()=>{if(!held)return;held=false;if(v.still)w.style.setProperty('--sway','0deg');else swing();};v.off=()=>cancelAnimationFrame(raf);}}
+    bind(v){const w=v.host.querySelector('.wardrobe');let a=0,s=0,raf,held=false;const swing=()=>{s+=-a*.012-s*.035;a+=s;w.style.setProperty('--sway',a+'deg');if(!held&&(Math.abs(a)>.05||Math.abs(s)>.05))raf=requestAnimationFrame(swing);else if(!held)w.style.setProperty('--sway','0deg');};v.drag=(e,m)=>{if(!v.at)return;held=true;cancelAnimationFrame(raf);a=Math.max(-24,Math.min(24,-m.x*.16));s=0;w.style.setProperty('--sway',a+'deg');};v.release=()=>{if(!held)return;held=false;if(v.still)w.style.setProperty('--sway','0deg');else swing();};v.off=()=>cancelAnimationFrame(raf);}},
+  // The blouse unfolds like the other top, then the real 3D model takes over.
+  blouse:{steps:['Buka lipatannya'],hints:['Masih terlipat rapi.','Geser untuk memutar bajunya, sampai ke belakang.'],
+    html:t=>kinds.dress.html(t).replace('<span class="band">','<canvas class="turn3d model" tabindex="0" role="img"></canvas><span class="band">'),
+    bind(v){
+      const canvas=v.host.querySelector('.model');let model,raf,timer,y=0,x=0;
+      v.turn({full:true,tilt:34,ready:()=>v.at>0});const stop=v.off;
+      const frame=()=>{const s=canvas.style,Y=parseFloat(s.getPropertyValue('--ry'))||0,X=parseFloat(s.getPropertyValue('--rx'))||0,k=v.still?1:.16;if(Math.abs(Y-y)+Math.abs(X-x)>.02){y+=(Y-y)*k;x+=(X-x)*k;model.draw(y,-x);}raf=requestAnimationFrame(frame);};
+      v.live=on=>{
+        clearTimeout(timer);cancelAnimationFrame(raf);v.host.classList.remove('live');
+        if(!on)return;
+        timer=setTimeout(()=>{
+          if(!model){const w=Math.min(1500,Math.round(canvas.clientWidth*Math.min(3,(window.devicePixelRatio||1)*1.8)));canvas.width=w;canvas.height=Math.round(w*canvas.clientHeight/canvas.clientWidth);try{model=window.blouse3D?.mount(canvas);}catch(err){console.warn('blouse',err);}}
+          if(!model)return;
+          y=x=0;v.aim(0,0);model.draw(0,0);v.host.classList.add('live');frame();
+          timer=setTimeout(()=>v.aim(-28,-5),v.still?0:420);
+        },v.still?0:1150);
+      };
+      v.off=()=>{stop();clearTimeout(timer);cancelAnimationFrame(raf);model?.destroy();};},
+    step(v,n){v.live?.(n>0);}},
+  // Sealed boxes turn, but never open.
+  parcel:{steps:[],hints:['Masih tersegel. Geser untuk melihat sisi kotaknya.'],
+    html:t=>`<div class="turn3d parcel-box" tabindex="0" role="img">${carton(t)}</div>`,
+    bind(v){v.turn({range:[-80,-10],lean:[-36,-11],ready:()=>true});v.aim(-32,-15);v.tap=()=>{const el=v.host.querySelector('.parcel-box');v.restart(el,'hop');v.sparkle(el);return true;};}}
 };
-const packed={pin:0,puff:1,palette:1,mirror:1,lens:0};
+const packed={pin:0,puff:1,palette:1,mirror:1,lens:1};
 
 // The close-up opens over the table, so the table itself never reloads.
 function preview({id,words,txt,icon,reduced,from,onClose}){
-  const thing=things[id],kind=kinds[thing.kind];
+  const thing=things[id]||boxes[id],kind=kinds[thing.kind];
   const dialog=document.createElement('dialog');dialog.className='gift-view';dialog.setAttribute('aria-labelledby','gift-name');
   dialog.innerHTML=`<div class="gv-top"><button type="button" class="gv-undo" hidden>Tutup lagi</button><button type="button" class="gv-zoom" aria-pressed="false">${icon('expand')}<span>Lihat dekat</span></button></div>
     <h2 id="gift-name">${txt(words.name)}</h2>
@@ -128,6 +165,7 @@ function preview({id,words,txt,icon,reduced,from,onClose}){
       place();dialog.classList.toggle('near',on);q('.gv-zoom').setAttribute('aria-pressed',on);q('.gv-zoom span').textContent=on?'Lihat utuh':'Lihat dekat';
     },
     next(){if(v.at<kind.steps.length)go(v.at+1);},
+    say(text){q('.gv-hint').textContent=text;},
     turn,center(){},aim(){},drawing
   };
   function mote(x,y,angle,dist,cls,color){
@@ -139,15 +177,15 @@ function preview({id,words,txt,icon,reduced,from,onClose}){
     const max=kind.steps.length;v.at=Math.max(0,Math.min(max,n));kept.at[id]=v.at;
     for(let i=1;i<=3;i++)host.classList.toggle('s'+i,v.at>=i);
     if(z!==1&&!quiet)v.zoom(1);
-    kind.step?.(v,v.at);
-    q('.gv-hint').textContent=kind.hints[v.at];q('.primary').textContent=v.at<max?kind.steps[v.at]:'Kembali ke meja';
+    q('.gv-hint').textContent=kind.hints[v.at];kind.step?.(v,v.at);
+    q('.primary').textContent=v.at<max?kind.steps[v.at]:'Kembali ke meja';
     q('.gv-undo').hidden=!v.at;
     host.querySelectorAll('.solid,.turn3d').forEach(el=>el.classList.contains('turn3d')&&el.setAttribute('aria-label',words.name+'. '+kind.hints[v.at]));
   }
   // Drag turns an object; arrow keys do the same.
-  function turn({limit=62,full=false,tilt=38,ready}){
+  function turn({limit=62,full=false,tilt=38,range,lean,ready}){
     const el=host.querySelector('.turn3d');let x=0,y=0,vx=0,raf;
-    const bound=()=>{if(!full)y=Math.max(-limit,Math.min(limit,y));x=Math.max(-tilt,Math.min(tilt,x));};
+    const bound=()=>{if(range){y=Math.max(range[0],Math.min(range[1],y));x=Math.max(lean[0],Math.min(lean[1],x));return;}if(!full)y=Math.max(-limit,Math.min(limit,y));x=Math.max(-tilt,Math.min(tilt,x));};
     const paint=()=>{el.style.setProperty('--ry',y+'deg');el.style.setProperty('--rx',x+'deg');el.style.setProperty('--glare',50-y*1.1+'%');};
     v.drag=(e,m)=>{if(!ready())return;cancelAnimationFrame(raf);el.classList.add('held');vx=m.vx*.55;y+=vx;x-=m.vy*.4;bound();paint();};
     v.release=()=>{vx=Math.max(-6,Math.min(6,vx));const glide=()=>{vx*=.92;y+=vx;bound();paint();if(Math.abs(vx)>.05)raf=requestAnimationFrame(glide);else el.classList.remove('held');};if(reduced)el.classList.remove('held');else glide();};
@@ -219,6 +257,7 @@ function render(txt,c){
   return `<div class="gift-wall" aria-hidden="true">${wall()}</div><div class="gift-table" aria-hidden="true"><i></i></div>
   <div class="gift-head"><h1>${txt(c.gifts.title)}</h1><p class="gift-hint" aria-live="polite"></p></div>
   <div class="gift-room">
+    <div class="parcels">${Object.entries(boxes).map(([id,t],i)=>`<button type="button" class="sealed ${id}" data-parcel="${id}" style="--i:${i}" aria-label="${txt((c.gifts.boxes?.find(b=>b.id===id)||{name:id}).name)}"><span>${carton(t)}</span></button>`).join('')}</div>
     <div class="paper-bag ivory"><i class="ground"></i>${inBag.map(id=>`<button type="button" class="garment ${id}" data-gift="${id}" aria-label="${txt(word(id).name)}">${pic(things[id].art)}</button>`).join('')}<button type="button" class="bag-face" data-bag="ivory" aria-label="Tas kecil putih gading dengan pita">${pic('bag-ivory')}</button></div>
     <div class="paper-bag pink rear"><i class="ground"></i>${pic('bag-pink-back')}</div>
     <div class="gift-slot"><div class="gift-box">
@@ -235,8 +274,8 @@ function render(txt,c){
 
 function mount(el,{c,txt,icon,reduced,onNext,announce}){
   const room=el.querySelector('.gift-room'),hint=el.querySelector('.gift-hint'),action=el.querySelector('.actions .primary'),skip=el.querySelector('.skip');
-  const word=id=>c.gifts.items.find(i=>i.id===id)||{name:id,note:''};
-  const boxHit=room.querySelector('.box-hit'),lid=room.querySelector('.box-lid'),timers=[];let open=null,busy=false,plan;
+  const word=id=>[...c.gifts.items,...(c.gifts.boxes||[])].find(i=>i.id===id)||{name:id,note:''};
+  const boxHit=room.querySelector('.box-hit'),lid=room.querySelector('.box-lid'),timers=[];let open=null,busy=false,plan,ending=null;
   const later=(fn,ms)=>timers.push(setTimeout(fn,reduced?0:ms));
   const left=list=>list.filter(id=>!kept.seen.has(id));
   const boxSteps=[['Buka pita kuningnya','Pitanya mengikat tas besar ini.'],['Angkat kotaknya','Ada kotak besar di dalamnya. Tarik ke atas.'],['Lepas pitanya','Kotaknya sudah di meja. Pitanya dulu, ya.'],['Angkat tutupnya','Geser tutupnya ke atas.'],['Buka kertas tisunya','Masih ada satu lapis lagi.']];
@@ -260,9 +299,8 @@ function mount(el,{c,txt,icon,reduced,onNext,announce}){
       const n=inBox.length-left(inBox).length,all=!left(Object.keys(things)).length;
       text=all?c.gifts.done:n===inBox.length?'Tinggal tas kecil di sebelahnya.':n?n+' dari '+inBox.length+' sudah kamu buka.':'Ketuk hadiahnya satu-satu.';
       const bags=n===inBox.length&&left(inBag).length;label=bags?'Buka tas kecil':'Baca janjiku';plan=bags?()=>show('ivory'):onNext;
-      if(all&&!kept.done){kept.done=true;petals();}
     }
-    hint.innerHTML=txt(text);
+    hint.innerHTML=txt(text);room.querySelector('.parcels').inert=view!=='bags';
     action.textContent=label;if(skip)skip.hidden=view!=='bags';
     const tray=view==='pink'&&box===5;
     room.querySelectorAll('.cell,.trims').forEach(b=>b.tabIndex=tray?0:-1);room.querySelector('.cells').inert=!tray;
@@ -286,7 +324,26 @@ function mount(el,{c,txt,icon,reduced,onNext,announce}){
       open=null;const t=things[id];kept.seen.add(id);from.classList.remove('taken');from.classList.add('seen');
       if(t.opened&&(kept.at[id]||0)>=packed[t.kind]){from.firstElementChild.innerHTML=t.opened.split(' ').map(n=>pic(n)).join('');}
       sync();if(el.isConnected)from.focus({preventScroll:true});
+      if(!kept.done&&!left(Object.keys(things)).length){kept.done=true;petals();later(finale,650);}
     }});
+  }
+  // Sealed boxes use the same close-up, without counting as opened gifts.
+  function peek(id){
+    if(open||busy)return;
+    const from=room.querySelector(`[data-parcel="${id}"]`);from.classList.add('taken');
+    open=preview({id,words:word(id),txt,icon,reduced,from,onClose(){open=null;from.classList.remove('taken');if(el.isConnected)from.focus({preventScroll:true});}});
+  }
+  function finale(){
+    if(!el.isConnected||ending||open||kept.told||!c.gifts.finale?.length)return;
+    const box=ending=document.createElement('dialog');box.className='gift-finale';box.setAttribute('aria-label',c.gifts.finale.join(' '));
+    const bits=(n,cls)=>Array.from({length:n},(_,i)=>`<i class="${cls}" style="left:${(i*37+11)%97}%;--d:${(i*.53%4).toFixed(2)}s;--s:${(.6+i*.37%.8).toFixed(2)};--y:${(i*29+8)%84}%;--x:${(i*47%60)-30}px"></i>`).join('');
+    box.innerHTML=`<div class="finale-sky" aria-hidden="true">${bits(16,'heart')}${bits(18,'spark')}</div><div class="finale-card"><button type="button" class="finale-cat" aria-label="Elus anak kucingnya">${window.inkKitten?.('yes')||''}</button>${c.gifts.finale.map((line,i)=>`<p style="--i:${i}">${txt(line)}</p>`).join('')}<button type="button" class="finale-close">Kembali ke meja</button></div>`;
+    document.body.append(box);
+    const cat=box.querySelector('.finale-cat');
+    cat.onclick=()=>{cat.classList.remove('hug');void cat.offsetWidth;cat.classList.add('hug');if(reduced)return;for(let i=0;i<8;i++){const h=document.createElement('i');h.className='love';h.style.cssText=`--a:${i/8*360}deg;--d:${i%2?74:100}px`;cat.append(h);setTimeout(()=>h.remove(),1100);}};
+    box.querySelector('.finale-close').onclick=()=>box.close();
+    box.onclose=()=>{kept.told=true;box.remove();ending=null;};
+    box.showModal();box.querySelector('.finale-close').focus({preventScroll:true});announce(c.gifts.finale.map(l=>l).join(' '));
   }
   function petals(){
     announce(c.gifts.done);if(reduced)return;
@@ -310,6 +367,7 @@ function mount(el,{c,txt,icon,reduced,onNext,announce}){
   room.addEventListener('click',e=>{
     if(dragged){dragged=false;return;}
     if(e.target.closest('.box-hit'))return kept.view==='bags'?show('pink'):stepBox();
+    const sealed=e.target.closest('[data-parcel]');if(sealed)return peek(sealed.dataset.parcel);
     const gift=e.target.closest('[data-gift]'),bag=e.target.closest('[data-bag]');
     if(gift){if(gift.classList.contains('garment')&&kept.view!=='ivory')return show('ivory');return look(gift.dataset.gift);}
     if(e.target.closest('.trims')){const t=e.target.closest('.trims');t.parentElement.classList.remove('shimmer');void t.offsetWidth;t.parentElement.classList.add('shimmer');return;}
@@ -319,7 +377,11 @@ function mount(el,{c,txt,icon,reduced,onNext,announce}){
     if(which==='ivory'){kept.ivory=kept.ivory?0:1;sync();}else if(kept.box<2)stepBox();
   });
   sync();
-  return {advance:()=>plan(),back,destroy(){timers.forEach(clearTimeout);if(open){open.close(true);}}};
+  // If the page changed before the last message was read, it is still waiting here.
+  if(kept.done&&!kept.told)later(finale,650);
+  // Build the blouse while nothing else is happening, so it is ready when the bag opens.
+  if(!kept.seen.has('liora'))timers.push(setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{if(el.isConnected)window.blouse3D?.warm();}),1600));
+  return {advance:()=>plan(),back,destroy(){timers.forEach(clearTimeout);if(open){open.close(true);}if(ending){ending.onclose=null;ending.close();ending.remove();ending=null;}}};
 }
-window.giftRoom={render,mount,reset,ids:Object.keys(things)};
+window.giftRoom={render,mount,reset,ids:Object.keys(things),boxes:Object.keys(boxes)};
 })();

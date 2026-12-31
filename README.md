@@ -1,6 +1,6 @@
 # Little things for you ♡
 
-Buka **`index.html`** untuk membaca seluruh surat, atau **`parcels.html`** untuk langsung ke 18 hadiah. Semuanya bisa dibuka tanpa undangan, kunci, atau instalasi. Untuk melihatnya secara offline, pilih **Code → Download ZIP**, ekstrak seluruh folder, lalu buka `index.html` di browser.
+Buka **`index.html`** untuk membaca seluruh surat, atau **`parcels.html`** untuk langsung ke 17 hadiah. Semuanya bisa dibuka tanpa undangan, kunci, atau instalasi. Untuk melihatnya secara offline, pilih **Code → Download ZIP**, ekstrak seluruh folder, lalu buka `index.html` di browser.
 
 **Isi repositori ini publik.** Siapa pun bisa mengunduh surat, foto, video, dan audio. Jangan simpan rahasia di sini. Draf yang dulu tersimpan di browser tidak ikut tersalin ke Git.
 
@@ -33,9 +33,10 @@ Mulai dari [custom.js](custom.js) dan letakkan media baru di folder `custom/`. F
 | Urutan halaman, navigasi, foto dan video | [app.js](app.js) |
 | Surat Tahun Baru yang menulis sendiri | [ink.js](ink.js) dan [ink.css](ink.css) |
 | Ruang hadiah, interaksi, progres, pesan terakhir | [gifts.js](gifts.js) dan [gifts.css](gifts.css) |
+| Model 3D Liora Blouse | [blouse.js](blouse.js) |
 | Lili, langit dan cincin | [florist.js](florist.js), [universe.js](universe.js), [ring.js](ring.js) |
 
-`{name}` dan `{from}` memakai nilai `recipient` dan `sender`. Jaga ID hadiah agar cocok dengan logika interaksinya. Tas kecil berisi dua pakaian. Tas besar berisi kotak dengan 16 hadiah. Ketuk setiap hadiah untuk melihat detailnya.
+`{name}` dan `{from}` memakai nilai `recipient` dan `sender`. Jaga ID hadiah agar cocok dengan logika interaksinya. Tas kecil berisi dua pakaian. Tas besar berisi kotak dengan 15 hadiah. Ketuk setiap hadiah untuk melihat detailnya. Lima kotak CRYBABY di meja hanya kemasan: bisa diputar, tidak bisa dibuka, dan tidak dihitung sebagai hadiah yang harus dibuka.
 
 ## Pengujian opsional
 
